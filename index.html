@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>📲 Precios Celus — Calculadora (compartida)</title>
+<script src="xlsx.full.min.js"></script>
+<style>
+:root {
+  /* Marca PLUSPHONE (naranja) */
+  --marca: #ff5a00;
+  --marca-oscuro: #e04e00;
+  --marca-claro: #ffd6c2;
+  --marca-borde: #ffb08a;
+  --marca-fondo: #fff3ec;
+  --marca-muy-claro: #ffe4d6;
+  --marca-texto: #c2410c;
+
+  /* Acentos de marca (púrpura y azul) */
+  --acento: #6b11b2;
+  --acento-oscuro: #580f8b;
+  --acento-fondo: #f3edfa;
+  --acento-borde: #d8c4ec;
+
+  /* Superficie y texto */
+  --fondo: #f6f6f4;
+  --fondo-claro: #fbfbf9;
+  --superficie: #ffffff;
+  --texto: #1a1a1a;
+  --texto-suave: #333333;
+  --texto-medio: #595959;
+  --texto-sutil: #737373;
+  --texto-apagado: #a3a3a3;
+  --borde: #e7e7e5;
+  --borde-fuerte: #cccccc;
+
+  /* Barra superior */
+  --barra-fondo: #1a1a1a;
+  --barra-texto: #d6d6d6;
+  --barra-hover: #2e2e2e;
+  --barra-activo: #ff5a00;
+
+  /* Estados */
+  --peligro: #c0392b;
+  --peligro-fondo: #fdecea;
+  --peligro-borde: #f5c6c6;
+  --ok: #1b7f3b;
+  --ok-fondo: #ecf9f0;
+  --ok-borde: #bee3c9;
+  --alerta: #b45309;
+  --alerta-fondo: #fff7e6;
+  --alerta-borde: #fce0a8;
+  --info: #0055a5;
+  --info-fondo: #e8f1fb;
+
+  /* Medidas, radios y sombras */
+  --radio: 12px;
+  --radio-grande: 16px;
+  --radio-chico: 10px;
+  --radio-pildora: 999px;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .04), 0 1px 3px rgba(0, 0, 0, .06);
+  --sombra-media: 0 4px 14px rgba(0, 0, 0, .10);
+  --fuente: "Segoe UI", system-ui, Arial, sans-serif;
+  --linea: 1.5;
+
+  /* Escala de espaciado (base 4px) */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --esp-10: 48px;
+
+  /* Escala tipográfica */
+  --texto-xs: .72rem;
+  --texto-sm: .8rem;
+  --texto-md: .92rem;
+  --texto-lg: 1.05rem;
+  --texto-xl: 1.5rem;
+
+  /* Movimiento */
+  --transicion: .15s ease;
+  --transicion-lenta: .25s ease;
+
+  /* Blanco y estados por uso */
+  --blanco: #ffffff;
+  --tarea-completada: #16a34a;
+  --semaforo-al-dia: #15803d;
+  --semaforo-al-dia-fondo: #dcfce7;
+  --positivo-texto: #166534;
+  --punto-conectado: #4ade80;
+  --guardado-fondo: #f0fdf4;
+  --guardado-borde: #bbf7d0;
+  --tarea-atrasada: #dc2626;
+  --tarea-atrasada-fondo: #fff7f7;
+  --peligro-texto: #991b1b;
+  --peligro-claro: #f87171;
+  --salir-borde: #fca5a5;
+  --semaforo-frio-fondo: #fee2e2;
+  --tarea-hoy: #f59e0b;
+  --tarea-proxima: #3b82f6;
+  --direccion-entrante-fondo: #dbeafe;
+  --direccion-entrante-texto: #1e40af;
+  --aviso-sutil-fondo: #ecfeff;
+  --aviso-sutil-borde: #a5f3fc;
+  --aviso-sutil-texto: #155e75;
+  --plan-fondo: #fff7ed;
+  --plan-borde: #fed7aa;
+  --plan-texto: #9a3412;
+  --estancado-fondo: #fef9c3;
+  --estancado-texto: #854d0e;
+  --alerta-texto: #78350f;
+  --alerta-fondo-suave: #fffbeb;
+  --info-borde-suave: #bcd8f0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--fuente);background:var(--fondo);color:var(--texto);line-height:var(--linea)}
+header{padding:18px 16px 12px;text-align:center;background:var(--marca);color:var(--blanco)}
+header h1{margin:0;font-size:var(--texto-xl);font-weight:600;color:var(--blanco)}
+header .sub{color:var(--blanco);font-size:var(--texto-sm);margin-top:4px;opacity:.85}
+nav.tabs{display:flex;gap:8px;justify-content:center;padding:0 16px 16px;background:var(--marca)}
+nav.tabs button{background:transparent;color:var(--blanco);border:1px solid transparent;padding:9px 18px;border-radius:var(--radio-pildora);cursor:pointer;font-size:var(--texto-md);font-weight:500;transition:var(--transicion)}
+nav.tabs button.active{background:var(--blanco);color:var(--marca-oscuro);border-color:var(--blanco)}
+nav.tabs button:hover{background:var(--marca-oscuro);color:var(--blanco)}
+main{max-width:960px;margin:0 auto;padding:var(--esp-4) var(--esp-4) var(--esp-10)}
+.panel{display:none}
+.panel.active{display:block;animation:fade .18s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio-grande);padding:var(--esp-4);margin-top:var(--esp-4);box-shadow:var(--sombra)}
+.card h2{margin:0 0 12px;font-size:var(--texto-lg);font-weight:600;color:var(--texto)}
+label{display:block;font-size:var(--texto-sm);color:var(--texto-medio);margin:0 0 5px;font-weight:500}
+input,select,button,textarea{font-family:inherit}
+input[type=text],input[type=search],select,textarea{width:100%;padding:11px 12px;border-radius:var(--radio-chico);border:1px solid var(--borde);background:var(--fondo-claro);color:var(--texto);font-size:var(--texto-md);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--marca);box-shadow:0 0 0 3px var(--marca-fondo)}
+.grid{display:grid;gap:var(--esp-3)}
+.cols-2{grid-template-columns:1fr 1fr}
+@media(max-width:640px){.cols-2{grid-template-columns:1fr}}
+.comboProducto{position:relative}
+.lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:320px;overflow:auto;border:1px solid var(--borde);border-radius:var(--radio-chico);background:var(--superficie);box-shadow:var(--sombra-media);display:none}
+.lista.abierta{display:block}
+.lista .item{padding:10px 12px;border-bottom:1px solid var(--borde);cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;scroll-margin:4px}
+.lista .item:last-child{border-bottom:none}
+.lista .item:hover{background:var(--marca-fondo)}
+.lista .item.sel{background:var(--ok-fondo);border-left:3px solid var(--ok)}
+.lista .item.activo{background:var(--marca-fondo);outline:2px solid var(--marca);outline-offset:-2px}
+.lista .item .precio{color:var(--ok);font-weight:600;white-space:nowrap}
+.lista .item .meta{font-size:var(--texto-xs);color:var(--texto-sutil);margin-top:2px}
+.badgeq{display:inline-block;min-width:18px;text-align:center;background:var(--ok);color:var(--blanco);border-radius:var(--radio-pildora);font-size:var(--texto-xs);font-weight:700;padding:1px 6px;margin-left:6px}
+.vacio{padding:14px;color:var(--texto-apagado);font-size:var(--texto-sm);text-align:center}
+.cart .item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 11px;border-bottom:1px solid var(--borde)}
+.cart .item:last-child{border-bottom:none}
+.cart .item .nom{font-weight:500;color:var(--texto)}
+.cart .item .meta{font-size:var(--texto-xs);color:var(--texto-sutil);margin-top:2px}
+.qty{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.qty button{width:28px;height:28px;border-radius:var(--radio-chico);border:1px solid var(--borde);background:var(--superficie);color:var(--texto);cursor:pointer;font-size:var(--texto-md);line-height:1}
+.qty button:hover{background:var(--marca-fondo)}
+.qty button:disabled{opacity:.35;cursor:not-allowed;background:var(--fondo)}
+.qty .n{min-width:22px;text-align:center;font-weight:600}
+.qty .sub{color:var(--ok);font-weight:600;min-width:96px;text-align:right}
+.res{background:var(--fondo-claro);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;margin-top:var(--esp-2)}
+.res .fila{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--borde)}
+.res .fila:last-child{border-bottom:none}
+.res .k{color:var(--texto-medio);font-size:var(--texto-md)}
+.res .v{font-weight:600;text-align:right}
+.pos{color:var(--alerta)}.neg{color:var(--ok)}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:12px 18px;border-radius:var(--radio-chico);border:1px solid var(--marca-claro);background:var(--blanco);color:var(--marca-oscuro);cursor:pointer;font-size:var(--texto-md);font-weight:500;transition:var(--transicion)}
+.btn:hover{background:var(--marca-fondo)}
+.btn.primary{background:var(--marca);border-color:var(--marca);color:var(--blanco)}
+.btn.primary:hover{background:var(--marca-oscuro)}
+.btn.danger{background:var(--blanco);color:var(--peligro);border-color:var(--peligro-borde)}.btn.danger:hover{background:var(--peligro-fondo)}
+.btn.sm{padding:7px 11px;font-size:var(--texto-sm)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.botones-recargo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radio-pildora);border:1px solid var(--borde-fuerte);background:var(--superficie);color:var(--texto-medio);cursor:pointer;font-size:var(--texto-sm);font-weight:600;transition:var(--transicion)}
+button.toggle:hover{background:var(--fondo)}
+button.toggle.on{background:var(--ok);border-color:var(--ok);color:var(--blanco)}
+button.toggle.on:hover{background:var(--ok)}
+.drop{border:2px dashed var(--borde-fuerte);border-radius:var(--radio);padding:22px;text-align:center;color:var(--texto-medio);cursor:pointer;transition:var(--transicion)}
+.drop.hover{border-color:var(--ok);background:var(--ok-fondo);color:var(--texto)}
+.tabla{width:100%;border-collapse:collapse;font-size:var(--texto-md)}
+.tabla th,.tabla td{padding:8px;text-align:left;border-bottom:1px solid var(--borde);vertical-align:middle}
+.tabla th{color:var(--texto-medio);font-size:var(--texto-xs);text-transform:uppercase;letter-spacing:.4px}
+.tabla input[type=text]{padding:7px 8px;font-size:var(--texto-sm)}
+.tabla select{padding:7px 8px;font-size:var(--texto-sm)}
+.result tbody tr{cursor:pointer}
+.result tbody tr:hover{background:var(--fondo)}
+.result tbody tr.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-fondo)}
+.result .nota{font-size:var(--texto-xs);color:var(--texto-sutil);margin-top:3px}
+.inpCuotas{width:72px;padding:5px 6px;border-radius:var(--radio-chico);border:1px solid var(--borde);background:var(--superficie);color:var(--texto);font-size:var(--texto-sm);text-align:right}
+.badge{display:inline-block;padding:2px 9px;border-radius:var(--radio-pildora);font-size:var(--texto-xs);font-weight:700;white-space:nowrap}
+.badge.sugerir{background:var(--ok-fondo);color:var(--ok);border:1px solid var(--ok-borde)}
+.badge.no{background:var(--peligro-fondo);color:var(--peligro-texto);border:1px solid var(--peligro-borde)}
+.badge.ofrecer{background:var(--fondo);color:var(--texto-medio);border:1px solid var(--borde)}
+.aviso{background:var(--alerta-fondo);border:1px solid var(--alerta-borde);color:var(--alerta-texto);border-radius:var(--radio-chico);padding:var(--esp-3);font-size:var(--texto-md)}
+.pill{font-size:var(--texto-sm);color:var(--texto-medio);margin-top:var(--esp-2)}
+.guardado{color:var(--ok);font-size:var(--texto-sm);opacity:0;transition:var(--transicion-lenta)}
+.guardado.on{opacity:1}
+h3.regla{font-size:var(--texto-md);color:var(--texto);margin:var(--esp-4) 0 var(--esp-1)}
+</style>
+</head>
+<body>
+<header>
+  <h1>💳 Calculadora de Cuotas con Tarjeta de Crédito</h1>
+  <div class="sub">Elegí productos, banco y tarjeta: te decimos las cuotas, el interés y el posnet</div>
+</header>
+<nav class="tabs">
+  <button class="active" data-panel="calc">Calculadora</button>
+  <button data-panel="conf">Configuración</button>
+</nav>
+<main>
+<section id="panel-calc" class="panel active">
+  <div class="card">
+    <h2>1. Elegí los productos</h2>
+    <div class="comboProducto">
+      <label for="buscar">Buscador (celulares, accesorios y otros productos)</label>
+      <input type="search" id="buscar" placeholder="Ej: MOTOROLA G06, TERMO STANLEY…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listaItems" aria-haspopup="listbox">
+      <div id="listaItems" class="lista" role="listbox" aria-label="Productos"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Carrito</h2>
+    <div id="carrito" class="cart"><div class="vacio">Sin productos. Buscá un producto y elegilo para agregarlo.</div></div>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button id="btnVaciar" class="btn danger sm">🗑 Vaciar</button>
+      <span id="carritoPill" class="pill"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Recargos (opcional)</h2>
+    <label>Garantías (se elige una o ninguna)</label>
+    <div class="botones-recargo">
+      <button type="button" id="btnRecProteccion" class="toggle" data-rec="extendida">🛡 Protección extendida +15%</button>
+      <button type="button" id="btnRecProtegido" class="toggle" data-rec="protegida">📱 Celular protegido +30%</button>
+    </div>
+    <label style="margin-top:12px">Vendedores (se pueden acumular)</label>
+    <div class="botones-recargo">
+      <button type="button" id="btnRecRevendedor" class="toggle" data-rec="revendedor">revendedores +10%</button>
+      <button type="button" id="btnRecLucas" class="toggle" data-rec="lucas">Lucas +30%</button>
+    </div>
+    <p class="pill" id="recargoPill">Cada recargo se aplica en cadena: garantía → vendedores → interés de la tarjeta.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Banco y tarjeta</h2>
+    <div class="grid cols-2">
+      <div>
+        <label for="selBanco">Banco / Emisor</label>
+        <select id="selBanco"></select>
+      </div>
+      <div id="wrapTarjeta">
+        <label for="selTarjeta">Tipo de tarjeta</label>
+        <select id="selTarjeta"></select>
+      </div>
+    </div>
+    <div id="notaBanco" class="pill"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Resultado</h2>
+    <div id="resumen"></div>
+    <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button id="btnWa" class="btn primary" disabled>📋 Copiar mensaje a WhatsApp</button>
+      <span id="copiado" class="guardado">✓ Copiado</span>
+    </div>
+  </div>
+</section>
+
+<section id="panel-conf" class="panel">
+  <div class="card">
+    <h2>Stock — Planilla Precios Públicos (celulares)</h2>
+    <div id="dropCel" class="drop">
+      <div style="font-size:28px">📄</div>
+      <div style="margin-top:6px">Arrastrá la planilla acá o hacé click para elegirla</div>
+      <div style="font-size:12px;margin-top:4px">Hojas: “CELULARES” e “IPHONE USADOS”</div>
+      <input type="file" id="fileXlsCel" accept=".xlsx,.xls" style="display:none">
+    </div>
+    <div id="stockCelInfo" class="pill"></div>
+    <div style="margin-top:10px"><button id="btnBorrarCel" class="btn danger sm">🗑 Borrar</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Otros productos — Informe Stock Artículos</h2>
+    <div id="dropArt" class="drop">
+      <div style="font-size:28px">🗃️</div>
+      <div style="margin-top:6px">Arrastrá el informe de artículos acá o hacé click</div>
+      <div style="font-size:12px;margin-top:4px">Ej: “Informe_Stock_Articulos_20261006.xlsx”</div>
+      <input type="file" id="fileXlsArt" accept=".xlsx,.xls" style="display:none">
+    </div>
+    <div id="stockArtInfo" class="pill"></div>
+    <div style="margin-top:10px"><button id="btnBorrarArt" class="btn danger sm">🗑 Borrar</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Bancos y tarjetas</h2>
+    <p class="pill">Regla de cobro. <b>Cuotas</b> vacío = a elección del cliente (editable en la calculadora). <b>Bandera</b>: OFRECER / SUGERIDO. <b>Interés en</b>: <b>Cuota</b> = se suma a la cuota; <b>Límite</b> = no se le muestra al cliente, solo consume su límite (ej: Crédito Directo 25%).</p>
+    <div style="overflow-x:auto">
+      <table class="tabla" id="tablaPlanes">
+        <thead><tr>
+          <th>Banco / Emisor</th><th>Tarjetas</th><th>Cuotas</th><th>Interés %</th><th>Interés en</th><th>Posnet</th><th>Bandera</th><th>Nota</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button id="btnAddPlan" class="btn sm">+ Agregar plan</button>
+      <button id="btnResetPlanes" class="btn danger sm">↺ Restaurar regla por defecto</button>
+      <span id="guardado" class="guardado">✓ Guardado</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Regla a seguir — cómo efectuar el cobro</h2>
+    <div id="reglaGuia"></div>
+  </div>
+</section>
+</main>
+
+<footer style="text-align:center;color:#999;font-size:.8rem;padding:18px 12px 28px">Precios Celus · versión compartida · datos del local · solo lectura</footer>
+
+<script src="datos.js"></script>
+<script>
+'use strict';
+/* ===================== Constantes ===================== */
+const LS_PLANES = 'pc_planes_v5';
+const LS_CEL    = 'pc_cel_v1';
+const LS_ART    = 'pc_art_v1';
+const LS_CEL_META = 'pc_cel_meta_v1';
+const LS_ART_META = 'pc_art_meta_v1';
+const LS_RECARGOS = 'pc_recargos_v1';
+
+/* ---- versión publicada (GitHub Pages): solo lectura + datos del local ---- */
+const MODO_COMPARTIDO = true;
+const DATOS_JSON = 'datos.json';
+const DATOS_FECHA_LS = 'compartido_precios_fecha';
+let DATOS_TEXTO = '';
+
+/* Plan estándar de cualquier banco (Visa/Master) */
+function _std(tarjetas){
+  return [
+    { tarjetas, cuotas:1,  tasa:0,  posnet:'POSNET NAVE',  flag:'ofrecer', nota:'' },
+    { tarjetas, cuotas:3,  tasa:0,  posnet:'POSNET NAVE',  flag:'ofrecer', nota:'' },
+    { tarjetas, cuotas:6,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Mayor cantidad de cuotas SIN interés' },
+    { tarjetas, cuotas:9,  tasa:15, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas, cuotas:12, tasa:20, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas, cuotas:18, tasa:25, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
+  ];
+}
+function _p(emisor, arr){ return arr.map(o => Object.assign({ emisor }, o)); }
+
+const PLANES_DEFAULT = [].concat(
+  _p('Otro banco (Visa/Master)', _std('Visa, Master')),
+  _p('Naranja X', [
+    { tarjetas:'Naranja',       cuotas:6,  tasa:0,  posnet:'MERCADO PAGO (Naranja X)', flag:'ofrecer', nota:'Solo si no se puede pasar por NAVE' },
+    { tarjetas:'Visa, Master',  cuotas:1,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Siempre intentar Naranja Visa/Master por NAVE' },
+    { tarjetas:'Visa, Master',  cuotas:3,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Siempre intentar Naranja Visa/Master por NAVE' },
+    { tarjetas:'Visa, Master',  cuotas:6,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Siempre intentar Naranja Visa/Master por NAVE' },
+    { tarjetas:'Visa, Master',  cuotas:9,  tasa:15, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master',  cuotas:12, tasa:20, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master',  cuotas:18, tasa:25, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
+  ]),
+  _p('Banco Macro', _std('Visa, Master').concat([
+    { tarjetas:'Visa, Master, Amex', cuotas:12, tasa:0, posnet:'PAYWAY (Macro)', flag:'sugerir', nota:'Promo Macro (Visa/Master/Amex): usar ÚNICAMENTE 12 cuotas, no pasar en menos' }
+  ])),
+  _p('Banco Nación (BNA)', _std('Visa, Master').concat([
+    { tarjetas:'Visa, Master', cuotas:3,  tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'La app puede mostrar más cuotas: NO usar más de 12' },
+    { tarjetas:'Visa, Master', cuotas:6,  tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master', cuotas:9,  tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master', cuotas:12, tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'sugerir', nota:'NO usar más de 12 cuotas' }
+  ])),
+  _p('Banco Santa Fe / Entre Ríos', _std('Visa, Master').concat([
+    { tarjetas:'Visa, Master', cuotas:3, tasa:0, posnet:'PLUSPAGOS', flag:'ofrecer', nota:'Voucher SANTAFE10 = 10% de descuento' },
+    { tarjetas:'Visa, Master', cuotas:6, tasa:0, posnet:'PLUSPAGOS', flag:'sugerir', nota:'Voucher SANTAFE10 = 10% de descuento' }
+  ])),
+  _p('Finanya', [{ tarjetas:'', cuotas:3, tasa:0,  posnet:'Otras webs', flag:'ofrecer', nota:'' }]),
+  _p('Jerárquicos', [{ tarjetas:'', cuotas:3, tasa:0,  posnet:'Otras webs', flag:'ofrecer', nota:'' }]),
+  _p('Go Cuotas', [{ tarjetas:'', cuotas:4, tasa:10, posnet:'GO CUOTAS', flag:'ofrecer', nota:'' }]),
+  _p('Go Celular', [{ tarjetas:'', cuotas:9, tasa:25, posnet:'GO CELULAR', flag:'ofrecer', nota:'' }]),
+  _p('Crédito Directo', [{ tarjetas:'', cuotas:0, tasa:25, posnet:'Página web (Crédito Directo)', flag:'ofrecer', modo:'limite', nota:'Cuotas a elección. El 25% NO se le muestra al cliente: la cuota es base ÷ cuotas y el 25% solo consume límite.' }]),
+  _p('Créditos personales', [{ tarjetas:'', cuotas:0, tasa:10, posnet:'—', flag:'ofrecer', nota:'Interés a convenir según cliente y financiera' }])
+);
+
+/* ===================== Estado ===================== */
+let planes = [];
+let stockCel = [];
+let stockArt = [];
+let carrito = [];
+let allItems = [];
+let varCuotas = {};
+let selPlanKey = null;
+let recargos = { proteccion:'', revendedor:false, lucas:false };
+let listaAbierta = false;
+let itemActivo = -1;
+let itemsMostrados = [];
+
+/* ===================== Utilidades ===================== */
+const $ = s => document.querySelector(s);
+
+function norm(v){
+  return String(v == null ? '' : v)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toUpperCase().replace(/\s+/g,' ').trim();
+}
+
+/* Limpia montos pegados: "1.423.696" -> 1423696 ; "1.423,50" -> 1423.5 */
+function parsePrecio(v){
+  if(v == null || v === '') return 0;
+  if(typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v).trim().replace(/[^0-9.,-]/g,'');
+  if(!s) return 0;
+  if(s.includes(',')){
+    s = s.replace(/\./g,'').replace(',','.');
+  } else if(s.includes('.')){
+    const parts = s.split('.');
+    if(parts.length > 2 || (parts[parts.length-1] || '').length === 3){
+      s = s.replace(/\./g,'');
+    }
+  }
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+
+/* Sin redondeo: se trunca a entero (no se muestran decimales) */
+function trunc(n){ return n < 0 ? Math.ceil(n) : Math.floor(n); }
+function fmt(n){ return '$' + trunc(n).toLocaleString('es-AR'); }
+
+/* Porcentaje sin signo, hasta 2 decimales, con coma */
+function pct(t){
+  return (Math.round((t || 0) * 100) / 100).toString().replace('.',',') + '%';
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+function debounce(fn, ms){
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+function flash(sel){
+  const el = $(sel); if(!el) return;
+  el.classList.add('on'); clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), 1500);
+}
+function badge(f){
+  if(f === 'sugerir') return '<span class="badge sugerir">SUGERIDO</span>';
+  return '<span class="badge ofrecer">OFRECER</span>';
+}
+
+/* ===================== Almacenamiento ===================== */
+function leerLS(k){
+  try{
+    const raw = JSON.parse(localStorage.getItem(k));
+    if(Array.isArray(raw)) return raw.map(a => {
+      const s = a[5];
+      return { origen:a[0], marca:a[1], nombre:a[2], base:a[3], tipo:a[4] || '', stock:(s === '' || s == null) ? null : (+s || 0) };
+    });
+  }catch(e){}
+  return [];
+}
+function cargarTodo(){
+  let m = null;
+  try { m = JSON.parse(localStorage.getItem(LS_PLANES)); } catch(e){}
+  if(Array.isArray(m) && m.length){
+    planes = m.map(p => ({ emisor:p.emisor || '', tarjetas:p.tarjetas || '', cuotas:+p.cuotas || 0, tasa:+p.tasa || 0, posnet:p.posnet || '', flag:p.flag || 'ofrecer', modo:(p.modo === 'limite' ? 'limite' : 'cuota'), nota:p.nota || '' }));
+  } else {
+    planes = JSON.parse(JSON.stringify(PLANES_DEFAULT));
+  }
+  stockCel = leerLS(LS_CEL);
+  stockArt = leerLS(LS_ART);
+  recargos = cargarRecargos();
+}
+function guardarPlanes(){ try { localStorage.setItem(LS_PLANES, JSON.stringify(planes)); } catch(e){} syncGuardar(); }
+function guardarCel(){ try { localStorage.setItem(LS_CEL, JSON.stringify(stockCel.map(x => [x.origen,x.marca,x.nombre,x.base,x.tipo||'', x.stock == null ? '' : x.stock]))); } catch(e){ alert('El stock es muy grande para guardar en el navegador. Se mantiene solo esta sesión.'); } syncGuardar(); }
+function guardarArt(){ try { localStorage.setItem(LS_ART, JSON.stringify(stockArt.map(x => [x.origen,x.marca,x.nombre,x.base,x.tipo||'', x.stock == null ? '' : x.stock]))); } catch(e){ alert('El stock es muy grande para guardar en el navegador. Se mantiene solo esta sesión.'); } syncGuardar(); }
+
+function guardarMeta(tipo, nombre){
+  try { localStorage.setItem(tipo === 'cel' ? LS_CEL_META : LS_ART_META, JSON.stringify({ nombre: nombre, fecha: new Date().toISOString() })); } catch(e){}
+}
+function leerMeta(tipo){
+  try { return JSON.parse(localStorage.getItem(tipo === 'cel' ? LS_CEL_META : LS_ART_META)); } catch(e){}
+  return null;
+}
+function fmtMeta(m){
+  if(!m) return '';
+  const d = m.fecha ? new Date(m.fecha) : null;
+  return esc(m.nombre) + (d && !isNaN(d.getTime()) ? ' · cargado el ' + d.toLocaleString('es-AR') : '');
+}
+
+function cargarRecargos(){
+  try {
+    const r = JSON.parse(localStorage.getItem(LS_RECARGOS));
+    if(r && typeof r === 'object'){
+      const prot = r.proteccion === 'protegida' ? 'protegida' : (r.proteccion === 'extendida' ? 'extendida' : '');
+      return { proteccion: prot, revendedor: !!r.revendedor, lucas: !!r.lucas };
+    }
+  } catch(e){}
+  return { proteccion:'', revendedor:false, lucas:false };
+}
+function guardarRecargos(){ try { localStorage.setItem(LS_RECARGOS, JSON.stringify(recargos)); } catch(e){} }
+
+/* ===================== Sincronización compartida (Panel) ===================== */
+const APP_KEY = 'precios';
+let SOLO_LECTURA = false;
+function camposCompartidos(){
+  return {
+    planes: planes,
+    celulares: stockCel.map(x => [x.origen, x.marca, x.nombre, x.base, x.tipo || '', x.stock == null ? '' : x.stock]),
+    articulos: stockArt.map(x => [x.origen, x.marca, x.nombre, x.base, x.tipo || '', x.stock == null ? '' : x.stock])
+  };
+}
+function aplicarCompartidos(d){
+  if(!d) return;
+  if(Array.isArray(d.planes)){
+    planes = d.planes.map(p => ({ emisor:p.emisor || '', tarjetas:p.tarjetas || '', cuotas:+p.cuotas || 0, tasa:+p.tasa || 0, posnet:p.posnet || '', flag:p.flag || 'ofrecer', modo:(p.modo === 'limite' ? 'limite' : 'cuota'), nota:p.nota || '' }));
+  }
+  if(Array.isArray(d.celulares)) stockCel = d.celulares.map(a => ({ origen:a[0], marca:a[1], nombre:a[2], base:a[3], tipo:a[4] || '', stock:(a[5] === '' || a[5] == null) ? null : (+a[5] || 0) }));
+  if(Array.isArray(d.articulos)) stockArt = d.articulos.map(a => ({ origen:a[0], marca:a[1], nombre:a[2], base:a[3], tipo:a[4] || '', stock:(a[5] === '' || a[5] == null) ? null : (+a[5] || 0) }));
+}
+function aplicarModoLectura(){
+  let b = document.getElementById('bannerSoloLectura');
+  if(!SOLO_LECTURA){ if(b) b.style.display = 'none'; return; }
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'bannerSoloLectura';
+    b.style.cssText = 'background:#fff3cd;color:#856404;border:1px solid #e0a800;padding:10px 16px;border-radius:10px;margin:16px auto 0;max-width:900px;font-size:.9rem;text-align:center;';
+    b.textContent = MODO_COMPARTIDO
+      ? ('🔒 Calculadora del local · datos al ' + (DATOS_TEXTO || 'día de hoy') + ' · solo lectura. Se actualizan solos al recargar la página.')
+      : '🔒 Datos compartidos desde la PC madre (solo lectura). La carga de Excel y los planes están bloqueados.';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  b.style.display = 'block';
+  const cont = document.getElementById('panel-conf');
+  if(cont){
+    cont.querySelectorAll('input, button, select').forEach(el => { el.disabled = true; });
+    cont.querySelectorAll('.drop').forEach(el => { el.style.pointerEvents = 'none'; el.style.opacity = '.6'; });
+  }
+}
+function syncGuardar(){
+  if(SOLO_LECTURA) return;
+  try { fetch('/api/datos/' + APP_KEY, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(camposCompartidos()) }); } catch(e){}
+}
+async function syncCargar(){
+  let hay = false;
+  try {
+    const r = await fetch('/api/datos/' + APP_KEY, { cache:'no-store' });
+    if(r.ok){
+      const j = await r.json();
+      SOLO_LECTURA = !!j.soloLectura;
+      if(j.datos){ aplicarCompartidos(j.datos); hay = true; }
+    }
+  } catch(e){}
+  if(hay){ renderPlanes(); renderRegla(); renderStockInfo(); renderLista(); renderCarrito(); renderBancoSelect(); }
+  aplicarModoLectura();
+}
+
+/* ---- carga de datos desde datos.json (versión publicada) ---- */
+async function cargarDatosCompartidos(){
+  let d = null;
+  try {
+    const r = await fetch(DATOS_JSON + '?v=' + Date.now(), { cache:'no-store' });
+    if(r.ok) d = await r.json();
+  } catch(e){}
+  if(!d) d = window.DATOS_COMPARTIDOS || null;
+  if(!d || !d.datos) return;
+  DATOS_TEXTO = d.fechaTexto || '';
+  aplicarCompartidos(d.datos);
+  const fechaIso = d.fecha || (new Date()).toISOString();
+  const nombre = (d.fuente && d.fuente.precios) ? ('Planilla del local: ' + d.fuente.precios) : 'Datos del local';
+  try {
+    localStorage.setItem(LS_CEL_META, JSON.stringify({ nombre: nombre, fecha: fechaIso }));
+    localStorage.setItem(LS_ART_META, JSON.stringify({ nombre: nombre, fecha: fechaIso }));
+    localStorage.setItem(DATOS_FECHA_LS, fechaIso);
+  } catch(e){}
+}
+
+/* ===================== Lectura del Excel ===================== */
+let autoCarga = false;
+function leerArchivo(file, onOk){
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type:'array' });
+      onOk(wb);
+    }catch(err){
+      console.error(err);
+      alert('Error al leer el Excel: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function procesarPlanilla(file){
+  subirAlPanel('precios', file);
+  const silencioso = autoCarga; autoCarga = false;
+  leerArchivo(file, wb => {
+    const items = parsePlanilla(wb);
+    if(!items.length){ if(!silencioso) alert('No se encontraron productos.\nVerificá que el Excel tenga las hojas "CELULARES" e "IPHONE USADOS".'); return; }
+    stockCel = items; guardarCel();
+    guardarMeta('cel', file.name);
+    renderStockInfo(); renderLista(); calcular();
+    if(!silencioso) alert('✅ Cargados ' + items.length + ' celulares de la planilla.');
+  });
+}
+
+function parsePlanilla(wb){
+  const out = [];
+  const findSheet = t => wb.SheetNames.find(n => norm(n) === norm(t));
+  const cName = findSheet('CELULARES');
+  const iName = findSheet('IPHONE USADOS');
+  if(cName) procesarCelulares(XLSX.utils.sheet_to_json(wb.Sheets[cName], { header:1, raw:true, defval:'' }), out);
+  if(iName) procesarIphoneUsados(XLSX.utils.sheet_to_json(wb.Sheets[iName], { header:1, raw:true, defval:'' }), out);
+  return out;
+}
+
+/* Precio base = columna "DEBITO ... NAVE". Salta los grupos de marca sin precio. */
+function procesarCelulares(rows, out){
+  let hIdx = -1, baseCol = -1;
+  for(let r = 0; r < rows.length; r++){
+    const row = rows[r] || [];
+    for(let c = 0; c < row.length; c++){
+      const t = norm(row[c]);
+      if(t.includes('DEBITO') && t.includes('NAVE')){ hIdx = r; baseCol = c; break; }
+    }
+    if(hIdx >= 0) break;
+  }
+  if(hIdx < 0) return;
+  for(let r = hIdx + 1; r < rows.length; r++){
+    const row = rows[r] || [];
+    const modelo = String(row[0] == null ? '' : row[0]).replace(/\s+/g,' ').trim();
+    const base = parsePrecio(row[baseCol]);
+    if(!modelo || !base || base <= 0) continue;
+    out.push({ origen:'CELULARES', marca: modelo.split(' ')[0], nombre: modelo, base, tipo:'' });
+  }
+}
+
+/* Precio base = columna "DEBITO ... MP". Nombre = MODELO + GB + BATERIA. */
+function procesarIphoneUsados(rows, out){
+  let hIdx = -1, baseCol = -1, modCol = 0, gbCol = -1, batCol = -1;
+  for(let r = 0; r < rows.length; r++){
+    const row = rows[r] || [];
+    let found = false;
+    for(let c = 0; c < row.length; c++){
+      const t = norm(row[c]);
+      if(t.includes('DEBITO') && t.includes('MP')){ baseCol = c; found = true; }
+      if(t === 'MODELO') modCol = c;
+      if(t === 'GB') gbCol = c;
+      if(t === 'BATERIA') batCol = c;
+    }
+    if(found){ hIdx = r; break; }
+  }
+  if(hIdx < 0 || baseCol < 0) return;
+  for(let r = hIdx + 1; r < rows.length; r++){
+    const row = rows[r] || [];
+    const modelo = String(row[modCol] == null ? '' : row[modCol]).trim();
+    const base = parsePrecio(row[baseCol]);
+    if(!modelo || !base || base <= 0) continue;
+    const gb  = gbCol  >= 0 ? String(row[gbCol]  == null ? '' : row[gbCol]).trim()  : '';
+    const bat = batCol >= 0 ? String(row[batCol] == null ? '' : row[batCol]).trim() : '';
+    out.push({ origen:'IPHONE USADOS', marca:'IPHONE', nombre:[modelo, gb, bat].filter(Boolean).join(' '), base, tipo:'' });
+  }
+}
+
+/* Informe de stock de artículos: detecta encabezado y usa Articulo + Precio. */
+function procesarArticulos(file){
+  subirAlPanel('stock', file);
+  const silencioso = autoCarga; autoCarga = false;
+  leerArchivo(file, wb => {
+    const items = parseArticulos(wb);
+    if(!items.length){ if(!silencioso) alert('No se encontraron productos en el informe.\nDebe tener columnas "Articulo" y "Precio".'); return; }
+    stockArt = items; guardarArt();
+    guardarMeta('art', file.name);
+    renderStockInfo(); renderLista(); calcular();
+    if(!silencioso) alert('✅ Cargados ' + items.length + ' productos del informe.');
+  });
+}
+function parseArticulos(wb){
+  const out = [];
+  const name = wb.SheetNames.find(n => norm(n) === 'HOJA1') || wb.SheetNames[0];
+  const ws = wb.Sheets[name]; if(!ws) return out;
+  const rows = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:'' });
+  let hIdx = -1, artCol = -1, precioCol = -1, marcaCol = -1, tipoCol = -1, grupoCol = -1, activoCol = -1, stockCol = -1;
+  for(let r = 0; r < Math.min(rows.length, 25); r++){
+    const row = rows[r] || [];
+    for(let c = 0; c < row.length; c++){
+      const t = norm(row[c]);
+      if(t === 'ARTICULO') artCol = c;
+      if(t === 'PRECIO')   precioCol = c;
+      if(t === 'MARCA')    marcaCol = c;
+      if(t === 'TIPO')     tipoCol = c;
+      if(t === 'GRUPO')    grupoCol = c;
+      if(t === 'ACTIVO')   activoCol = c;
+      if(t === 'STOCK')    stockCol = c;
+    }
+    if(artCol >= 0 && precioCol >= 0){ hIdx = r; break; }
+  }
+  if(hIdx < 0) return out;
+  for(let r = hIdx + 1; r < rows.length; r++){
+    const row = rows[r] || [];
+    const nombre = String(row[artCol] == null ? '' : row[artCol]).replace(/\s+/g,' ').trim();
+    const base = parsePrecio(row[precioCol]);
+    if(!nombre || !base || base <= 0) continue;
+    if(activoCol >= 0){ const act = norm(row[activoCol]); if(act && act !== 'SI') continue; }
+    const marca = marcaCol >= 0 ? String(row[marcaCol] == null ? '' : row[marcaCol]).trim() : '';
+    const tipo = [tipoCol >= 0 ? row[tipoCol] : '', grupoCol >= 0 ? row[grupoCol] : '']
+      .map(x => String(x == null ? '' : x).trim()).filter(Boolean).join(' ');
+    let stock = null;
+    if(stockCol >= 0){
+      const v = parseInt(String(row[stockCol] == null ? '' : row[stockCol]).replace(/[^\d-]/g,''), 10);
+      if(Number.isFinite(v)) stock = Math.max(0, v);
+    }
+    out.push({ origen:'ARTÍCULOS', marca, nombre, base, tipo, stock });
+  }
+  return out;
+}
+
+/* ===================== Stock, buscador y carrito ===================== */
+function allStock(){ return stockCel.concat(stockArt); }
+function carritoKey(it){ return it.origen + '|' + it.nombre + '|' + it.base; }
+/* Stock disponible para un ítem del carrito (null = sin límite). */
+function stockDe(c){
+  const it = allStock().find(x => carritoKey(x) === c.key);
+  return (it && it.stock != null && Number.isFinite(+it.stock)) ? Math.max(0, +it.stock) : null;
+}
+
+function renderStockInfo(){
+  const mc = leerMeta('cel'), ma = leerMeta('art');
+  $('#stockCelInfo').innerHTML = stockCel.length ? ('✅ <b>' + stockCel.length + '</b> celulares cargados.' + (mc ? '<br><span style="font-size:.8rem">' + fmtMeta(mc) + '</span>' : '')) : 'Todavía no cargaste la planilla.';
+  $('#stockArtInfo').innerHTML = stockArt.length ? ('✅ <b>' + stockArt.length + '</b> productos cargados.' + (ma ? '<br><span style="font-size:.8rem">' + fmtMeta(ma) + '</span>' : '')) : 'Todavía no cargaste el informe de artículos.';
+}
+
+function renderLista(abrir){
+  const cont = $('#listaItems');
+  const all = allStock();
+  allItems = all;
+  itemsMostrados = [];
+  if(!all.length){
+    cont.innerHTML = '<div class="vacio">Cargá los Excel en la pestaña Configuración.</div>';
+    itemActivo = -1;
+    actualizarAria();
+    if(abrir) abrirLista();
+    return;
+  }
+  const term = norm($('#buscar').value);
+  let res = all;
+  if(term){
+    const parts = term.split(' ');
+    res = all.filter(it => {
+      const hay = norm(it.nombre + ' ' + it.marca + ' ' + it.origen + ' ' + (it.tipo || ''));
+      return parts.every(p => hay.includes(p));
+    });
+  }
+  if(!res.length){
+    cont.innerHTML = '<div class="vacio">Sin resultados.</div>';
+    itemActivo = -1;
+    actualizarAria();
+    if(abrir) abrirLista();
+    return;
+  }
+  const max = 60;
+  let html = res.slice(0, max).map(it => {
+    const idx = all.indexOf(it);
+    const pos = itemsMostrados.length;
+    itemsMostrados.push(idx);
+    const enC = carrito.find(c => c.key === carritoKey(it));
+    const esArt = it.origen === 'ARTÍCULOS';
+    const stockTxt = esArt && it.stock != null ? ' · Stock: ' + it.stock : '';
+    const sinStock = esArt && it.stock === 0;
+    return '<div class="item' + (enC ? ' sel' : '') + '" role="option" id="itm_' + pos + '" data-idx="' + idx + '" data-pos="' + pos + '">' +
+      '<div><div>' + esc(it.nombre) + (enC ? ' <span class="badgeq">' + enC.qty + '</span>' : '') + (sinStock ? ' <span class="badge no">SIN STOCK</span>' : '') + '</div>' +
+      '<div class="meta">' + esc(it.origen) + (it.marca ? ' · ' + esc(it.marca) : '') + stockTxt + '</div></div>' +
+      '<div class="precio">' + fmt(it.base) + '</div></div>';
+  }).join('');
+  if(res.length > max) html += '<div class="vacio">Mostrando ' + max + ' de ' + res.length + '. Afiná la búsqueda.</div>';
+  cont.innerHTML = html;
+  itemActivo = itemsMostrados.length ? 0 : -1;
+  marcarActivo();
+  actualizarAria();
+  if(abrir) abrirLista();
+}
+
+function abrirLista(){
+  listaAbierta = true;
+  $('#listaItems').classList.add('abierta');
+  $('#buscar').setAttribute('aria-expanded', 'true');
+}
+function cerrarLista(){
+  listaAbierta = false;
+  $('#listaItems').classList.remove('abierta');
+  $('#buscar').setAttribute('aria-expanded', 'false');
+  $('#buscar').removeAttribute('aria-activedescendant');
+}
+function actualizarAria(){
+  const inp = $('#buscar');
+  const act = document.querySelector('#listaItems .item.activo');
+  if(act) inp.setAttribute('aria-activedescendant', act.id);
+  else inp.removeAttribute('aria-activedescendant');
+}
+function marcarActivo(){
+  const items = Array.prototype.slice.call(document.querySelectorAll('#listaItems .item'));
+  items.forEach(el => {
+    const i = parseInt(el.dataset.pos, 10);
+    const on = i === itemActivo;
+    el.classList.toggle('activo', on);
+    if(on){ el.setAttribute('aria-selected', 'true'); el.scrollIntoView({ block:'nearest' }); }
+    else el.removeAttribute('aria-selected');
+  });
+  actualizarAria();
+}
+function moverActivo(delta){
+  if(!itemsMostrados.length) return;
+  if(itemActivo < 0) itemActivo = 0;
+  else itemActivo = (itemActivo + delta + itemsMostrados.length) % itemsMostrados.length;
+  marcarActivo();
+}
+function elegirActivo(){
+  if(!listaAbierta || itemActivo < 0 || !itemsMostrados.length) return;
+  const it = allItems[itemsMostrados[itemActivo]];
+  if(it) addCarrito(it);
+}
+
+function baseTotal(){ return carrito.reduce((s, it) => s + it.base * it.qty, 0); }
+
+/* Recargos en cadena: garantía → vendedores (cada uno sobre el resultado anterior).
+   El interés de la tarjeta se aplica después, en calcPlan(), sobre baseConRecargos(). */
+function factorRecargo(){
+  let f = 1;
+  if(recargos.proteccion === 'extendida') f *= 1.15;
+  else if(recargos.proteccion === 'protegida') f *= 1.30;
+  if(recargos.revendedor) f *= 1.10;
+  if(recargos.lucas) f *= 1.30;
+  return f;
+}
+function baseConRecargos(){ return Math.round(baseTotal() * factorRecargo()); }
+function hayRecargos(){ return !!(recargos.proteccion || recargos.revendedor || recargos.lucas); }
+function descRecargos(){
+  const L = [];
+  if(recargos.proteccion === 'extendida') L.push('Protección extendida +15%');
+  else if(recargos.proteccion === 'protegida') L.push('Celular protegido +30%');
+  if(recargos.revendedor) L.push('revendedores +10%');
+  if(recargos.lucas) L.push('Lucas +30%');
+  return L;
+}
+function renderToggles(){
+  document.getElementById('btnRecProteccion').classList.toggle('on', recargos.proteccion === 'extendida');
+  document.getElementById('btnRecProtegido').classList.toggle('on', recargos.proteccion === 'protegida');
+  document.getElementById('btnRecRevendedor').classList.toggle('on', !!recargos.revendedor);
+  document.getElementById('btnRecLucas').classList.toggle('on', !!recargos.lucas);
+  const p = document.getElementById('recargoPill');
+  if(hayRecargos()){
+    p.textContent = 'Recargos: ' + descRecargos().join(' + ') + ' · Precio con recargos: ' + fmt(baseConRecargos());
+  } else {
+    p.textContent = 'Sin recargos activos. Cada recargo se aplica en cadena: garantía → vendedores → interés de la tarjeta.';
+  }
+}
+function toggleRecargo(k){
+  if(k === 'extendida' || k === 'protegida'){
+    recargos.proteccion = (recargos.proteccion === k) ? '' : k;
+  } else if(k === 'revendedor'){
+    recargos.revendedor = !recargos.revendedor;
+  } else if(k === 'lucas'){
+    recargos.lucas = !recargos.lucas;
+  }
+  guardarRecargos(); renderToggles(); renderCarrito(); calcular();
+}
+
+function addCarrito(it){
+  const key = carritoKey(it);
+  const ex = carrito.find(c => c.key === key);
+  const esArt = it.origen === 'ARTÍCULOS';
+  if(esArt){
+    const st = (it.stock != null && Number.isFinite(+it.stock)) ? Math.max(0, +it.stock) : null;
+    if(st === 0){ alert('No hay stock de "' + it.nombre + '".'); return; }
+    if(ex){
+      if(st != null && ex.qty >= st){ alert('Ya alcanzaste el stock máximo de "' + it.nombre + '" (' + st + ').'); return; }
+      ex.qty++;
+    } else {
+      carrito.push({ key, nombre:it.nombre, marca:it.marca, origen:it.origen, base:it.base, qty:1 });
+    }
+  } else {
+    /* Celulares e iPhone usados: una sola línea, sin cantidad. */
+    if(!ex) carrito.push({ key, nombre:it.nombre, marca:it.marca, origen:it.origen, base:it.base, qty:1 });
+  }
+  $('#buscar').value = '';
+  renderLista();
+  renderCarrito();
+  calcular();
+  cerrarLista();
+}
+function renderCarrito(){
+  const cont = $('#carrito');
+  if(!carrito.length){
+    cont.innerHTML = '<div class="vacio">Sin productos. Buscá un producto y elegilo para agregarlo.</div>';
+    $('#carritoPill').textContent = '';
+    return;
+  }
+  cont.innerHTML = carrito.map((c, i) => {
+    const esArt = c.origen === 'ARTÍCULOS';
+    const st = stockDe(c);
+    const metaBase = esc(c.origen) + (c.marca ? ' · ' + esc(c.marca) : '') + ' · ' + fmt(c.base);
+    if(esArt){
+      const limite = (st != null && c.qty >= st);
+      return '<div class="item"><div><div class="nom">' + esc(c.nombre) + '</div>' +
+        '<div class="meta">' + metaBase + (st != null ? ' · Stock: ' + st : '') + '</div></div>' +
+        '<div class="qty"><button data-dec="' + i + '" title="Quitar uno">−</button>' +
+        '<span class="n">' + c.qty + '</span>' +
+        '<button data-inc="' + i + '" title="' + (limite ? 'Sin más stock' : 'Agregar uno') + '"' + (limite ? ' disabled' : '') + '>+</button>' +
+        '<span class="sub">' + fmt(c.base * c.qty) + '</span>' +
+        '<button data-del="' + i + '" title="Eliminar">✕</button></div></div>';
+    }
+    return '<div class="item"><div><div class="nom">' + esc(c.nombre) + '</div>' +
+      '<div class="meta">' + metaBase + '</div></div>' +
+      '<div class="qty"><span class="sub">' + fmt(c.base) + '</span>' +
+      '<button data-del="' + i + '" title="Eliminar">✕</button></div></div>';
+  }).join('');
+  $('#carritoPill').innerHTML = 'Total base: <b>' + fmt(baseTotal()) + '</b>' + (hayRecargos() ? ' · Con recargos: <b>' + fmt(baseConRecargos()) + '</b>' : '');
+}
+
+/* ===================== Selects banco / tarjeta ===================== */
+function emisores(){
+  const out = [];
+  planes.forEach(p => { if(p.emisor && !out.includes(p.emisor)) out.push(p.emisor); });
+  return out;
+}
+function tarjetasDe(emisor){
+  const out = [];
+  planes.filter(p => p.emisor === emisor).forEach(p => {
+    (p.tarjetas || '').split(',').map(s => s.trim()).filter(Boolean).forEach(t => { if(!out.includes(t)) out.push(t); });
+  });
+  return out;
+}
+function planesDe(emisor, tarjeta){
+  const ts = tarjetasDe(emisor);
+  const todas = !ts.length || !tarjeta || tarjeta === '__ALL__';
+  return planes.map((p, i) => Object.assign({}, p, { _i:i })).filter(p => {
+    if(p.emisor !== emisor) return false;
+    if(todas) return true;
+    return (p.tarjetas || '').split(',').map(s => s.trim()).includes(tarjeta);
+  });
+}
+
+function renderBancoSelect(){
+  const sel = $('#selBanco');
+  const prev = sel.value;
+  const es = emisores();
+  sel.innerHTML = es.map(e => '<option value="' + esc(e) + '">' + esc(e) + '</option>').join('');
+  if(prev && es.includes(prev)) sel.value = prev; else sel.value = es[0] || '';
+  renderTarjetaSelect();
+}
+function renderTarjetaSelect(){
+  const emi = $('#selBanco').value;
+  const sel = $('#selTarjeta');
+  const wrap = $('#wrapTarjeta');
+  const ts = tarjetasDe(emi);
+  if(!ts.length){
+    wrap.style.display = 'none';
+    sel.innerHTML = '';
+  } else {
+    wrap.style.display = '';
+    const prev = sel.value;
+    sel.innerHTML = '<option value="__ALL__">Todas las tarjetas</option>' +
+      ts.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+    sel.value = (prev && ts.includes(prev)) ? prev : '__ALL__';
+  }
+  calcular();
+}
+
+/* ===================== Cálculo ===================== */
+function calcPlan(base, p){
+  const cuotas = p.cuotas > 0 ? p.cuotas : (varCuotas[p._i] || 12);
+  const modo = p.modo === 'limite' ? 'limite' : 'cuota';
+  if(modo === 'limite'){
+    // El cliente paga solo el base (cuota = base ÷ cuotas).
+    // El interés NO se muestra: solo lo consume el límite del cliente (base × (1+tasa)).
+    const total = base;
+    const limite = base * (1 + (p.tasa || 0) / 100);
+    return { cuotas, total, cuota: total / cuotas, limite, modo };
+  }
+  const total = base * (1 + (p.tasa || 0) / 100);
+  return { cuotas, total, cuota: total / cuotas, limite: total, modo:'cuota' };
+}
+function marcarSel(){
+  Array.prototype.forEach.call(document.querySelectorAll('#resumen tr[data-i]'), tr => {
+    tr.classList.toggle('sel', tr.dataset.i === String(selPlanKey));
+  });
+}
+
+function calcular(){
+  const cont = $('#resumen');
+  const btnWa = $('#btnWa');
+  const emi = $('#selBanco').value;
+  const tar = $('#selTarjeta').value;
+
+  if(!carrito.length){ cont.innerHTML = '<div class="vacio">Agregá uno o más productos en el paso 1.</div>'; btnWa.disabled = true; return; }
+  if(!emi){ cont.innerHTML = '<div class="vacio">Elegí un banco/emisor.</div>'; btnWa.disabled = true; return; }
+
+  const list = planesDe(emi, tar);
+  if(!list.length){
+    cont.innerHTML = '<div class="vacio">No hay planes cargados para <b>' + esc(emi) + '</b>' + (tar && tar !== '__ALL__' ? ' · ' + esc(tar) : '') + '.</div>';
+    btnWa.disabled = true; return;
+  }
+
+  const base = baseConRecargos();
+  const rows = list.map(p => {
+    const c = calcPlan(base, p);
+    const flag = p.flag || 'ofrecer';
+    const celCuotas = p.cuotas > 0
+      ? (c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas'))
+      : ('<input type="number" min="1" class="inpCuotas" data-i="' + p._i + '" value="' + (varCuotas[p._i] || 12) + '"> cuotas');
+    return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
+      '<td class="c-cuotas">' + celCuotas + '</td>' +
+      '<td>' + pct(p.tasa) + (p.modo === 'limite' ? ' <span class="nota">(límite)</span>' : '') + '</td>' +
+      '<td>' + esc(p.posnet || '—') + '</td>' +
+      '<td class="c-cuota">' + fmt(c.cuota) + '</td>' +
+      '<td class="c-total">' + fmt(c.total) + '</td>' +
+      '<td>' + badge(flag) + (c.modo === 'limite' ? '<div class="nota">Consume del límite: ' + fmt(c.limite) + '</div>' : '') + (p.nota ? '<div class="nota">' + esc(p.nota) + '</div>' : '') + '</td>' +
+      '</tr>';
+  }).join('');
+
+  const nItems = carrito.reduce((s, i) => s + i.qty, 0);
+  cont.innerHTML =
+    '<div class="pill">Productos: <b>' + nItems + '</b> · Precio base: <b>' + fmt(baseTotal()) + '</b>' +
+    (hayRecargos() ? ' · Con recargos (' + descRecargos().join(' + ') + '): <b>' + fmt(base) + '</b>' : '') +
+    (tar && tar !== '__ALL__' ? ' · Tarjeta: <b>' + esc(tar) + '</b>' : (tar === '__ALL__' ? ' · Tarjetas: <b>todas</b>' : '')) + '</div>' +
+    '<div style="overflow-x:auto"><table class="tabla result"><thead><tr>' +
+    '<th>Cuotas</th><th>Interés</th><th>Posnet</th><th>Valor cuota</th><th>Total</th><th>Indicación</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="pill">Valores <b>sin redondear</b> (solo se ocultan los decimales). Tocá una fila para elegirla y copiarla a WhatsApp.</div>';
+
+  if(selPlanKey == null || !list.some(p => String(p._i) === String(selPlanKey))){
+    const sug = list.find(p => p.flag === 'sugerir') || list[0];
+    selPlanKey = sug._i;
+  }
+  marcarSel();
+  btnWa.disabled = false;
+}
+
+function actualizarFila(i){
+  const tr = document.querySelector('#resumen tr[data-i="' + i + '"]');
+  if(!tr) return;
+  const p = Object.assign({}, planes[i], { _i:i });
+  const c = calcPlan(baseConRecargos(), p);
+  const cu = tr.querySelector('.c-cuota'), to = tr.querySelector('.c-total');
+  if(cu) cu.textContent = fmt(c.cuota);
+  if(to) to.textContent = fmt(c.total);
+}
+
+/* ===================== WhatsApp ===================== */
+function planSeleccionado(){
+  const emi = $('#selBanco').value;
+  const list = planesDe(emi, $('#selTarjeta').value);
+  if(!list.length) return null;
+  return list.find(p => String(p._i) === String(selPlanKey)) || list.find(p => p.flag === 'sugerir') || list[0];
+}
+function mensajeWa(){
+  if(!carrito.length) return '';
+  const p = planSeleccionado(); if(!p) return '';
+  const c = calcPlan(baseConRecargos(), p);
+  const L = [];
+  L.push('*PRECIOS CELUS* 🟠');
+  L.push('Te pasamos el precio en *' + c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas') + '*:');
+  L.push('');
+  L.push('📱 *Tu compra:*');
+  carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
+  L.push('');
+  L.push('💳 *' + c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas') + ' de ' + fmt(c.cuota) + '*');
+  return L.join('\n');
+}
+async function copiarWa(){
+  const txt = mensajeWa();
+  if(!txt) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch(e){}
+  if(!ok){
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok = true; } catch(e){}
+    ta.remove();
+  }
+  if(ok) flash('#copiado');
+}
+
+/* ===================== Configuración: tabla de planes ===================== */
+const FLAG_LABEL = { ofrecer:'OFRECER', sugerir:'SUGERIDO' };
+const MODO_LABEL = { cuota:'Cuota', limite:'Límite' };
+
+function renderPlanes(){
+  const tb = $('#tablaPlanes tbody');
+  tb.innerHTML = planes.map((p, i) =>
+    '<tr data-i="' + i + '">' +
+      '<td><input type="text" data-f="emisor" value="' + esc(p.emisor) + '"></td>' +
+      '<td><input type="text" data-f="tarjetas" value="' + esc(p.tarjetas || '') + '"></td>' +
+      '<td><input type="text" data-f="cuotas" style="width:64px" value="' + (p.cuotas > 0 ? p.cuotas : '') + '" placeholder="a elección"></td>' +
+      '<td><input type="text" data-f="tasa" style="width:70px" value="' + (p.tasa || 0) + '"></td>' +
+      '<td><select data-f="modo">' + ['cuota','limite'].map(m =>
+        '<option value="' + m + '"' + ((p.modo === 'limite' ? 'limite' : 'cuota') === m ? ' selected' : '') + '>' + MODO_LABEL[m] + '</option>').join('') + '</select></td>' +
+      '<td><input type="text" data-f="posnet" value="' + esc(p.posnet || '') + '"></td>' +
+      '<td><select data-f="flag">' + ['ofrecer','sugerir'].map(f =>
+        '<option value="' + f + '"' + (p.flag === f ? ' selected' : '') + '>' + FLAG_LABEL[f] + '</option>').join('') + '</select></td>' +
+      '<td><input type="text" data-f="nota" value="' + esc(p.nota || '') + '"></td>' +
+      '<td><button class="btn danger sm" data-del="' + i + '">✕</button></td>' +
+    '</tr>'
+  ).join('');
+}
+
+function recolectarGuardar(){
+  const filas = Array.prototype.slice.call(document.querySelectorAll('#tablaPlanes tbody tr'));
+  const arr = [];
+  filas.forEach(tr => {
+    const emisor = tr.querySelector('[data-f="emisor"]').value.trim();
+    if(!emisor) return;
+    arr.push({
+      emisor,
+      tarjetas: tr.querySelector('[data-f="tarjetas"]').value.trim(),
+      cuotas: parseInt(tr.querySelector('[data-f="cuotas"]').value, 10) || 0,
+      tasa: parseFloat(String(tr.querySelector('[data-f="tasa"]').value).replace(',', '.')) || 0,
+      posnet: tr.querySelector('[data-f="posnet"]').value.trim(),
+      flag: tr.querySelector('[data-f="flag"]').value,
+      modo: tr.querySelector('[data-f="modo"]').value,
+      nota: tr.querySelector('[data-f="nota"]').value.trim()
+    });
+  });
+  planes = arr; guardarPlanes();
+  renderBancoSelect(); renderRegla(); flash('#guardado');
+}
+
+function agregarPlan(){
+  planes.push({ emisor:'Nuevo banco', tarjetas:'Visa, Master', cuotas:3, tasa:0, posnet:'', flag:'ofrecer', nota:'' });
+  guardarPlanes(); renderPlanes(); renderBancoSelect(); renderRegla(); flash('#guardado');
+}
+function eliminarPlan(i){
+  planes.splice(i, 1);
+  guardarPlanes(); renderPlanes(); renderBancoSelect(); renderRegla(); flash('#guardado');
+}
+function resetPlanes(){
+  if(!confirm('¿Restaurar la regla de cobro por defecto?')) return;
+  planes = JSON.parse(JSON.stringify(PLANES_DEFAULT));
+  guardarPlanes(); renderPlanes(); renderBancoSelect(); renderRegla(); flash('#guardado');
+}
+
+/* ===================== Guía: regla a seguir ===================== */
+function renderRegla(){
+  const es = emisores();
+  if(!es.length){ $('#reglaGuia').innerHTML = '<div class="vacio">Sin planes cargados.</div>'; return; }
+  $('#reglaGuia').innerHTML = es.map(e => {
+    const list = planes.filter(p => p.emisor === e);
+    const rows = list.map(p =>
+      '<tr><td>' + (p.tarjetas ? esc(p.tarjetas) : '—') + '</td>' +
+      '<td>' + (p.cuotas > 0 ? (p.cuotas + (p.cuotas === 1 ? ' pago' : ' cuotas')) : 'a elección') + '</td>' +
+      '<td>' + pct(p.tasa) + (p.modo === 'limite' ? ' (límite)' : '') + '</td>' +
+      '<td>' + esc(p.posnet || '—') + '</td>' +
+      '<td>' + badge(p.flag) + '</td>' +
+      '<td>' + (p.nota ? esc(p.nota) : '') + '</td></tr>'
+    ).join('');
+    return '<h3 class="regla">' + esc(e) + '</h3>' +
+      '<div style="overflow-x:auto"><table class="tabla"><thead><tr>' +
+      '<th>Tarjeta</th><th>Cuotas</th><th>Interés</th><th>Posnet</th><th>Indicación</th><th>Nota</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }).join('');
+}
+
+/* ===================== Eventos ===================== */
+function bindTabs(){
+  const tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs button'));
+  const panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  tabs.forEach(b => b.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    panels.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const p = document.getElementById('panel-' + b.dataset.panel);
+    if(p) p.classList.add('active');
+  }));
+}
+
+function bindDrop(dropSel, fileSel, handler){
+  const drop = $(dropSel), file = $(fileSel);
+  drop.addEventListener('click', () => file.click());
+  file.addEventListener('change', () => {
+    if(file.files[0]) handler(file.files[0]);
+    file.value = '';
+  });
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if(f) handler(f); });
+}
+
+function bindEventos(){
+  $('#buscar').addEventListener('input', () => renderLista(true));
+  $('#buscar').addEventListener('focus', () => renderLista(true));
+  $('#buscar').addEventListener('click', () => { if(!listaAbierta) renderLista(true); });
+  $('#buscar').addEventListener('keydown', e => {
+    const k = e.key;
+    if(k === 'ArrowDown'){ e.preventDefault(); if(!listaAbierta) renderLista(true); else moverActivo(1); }
+    else if(k === 'ArrowUp'){ e.preventDefault(); if(!listaAbierta) renderLista(true); else moverActivo(-1); }
+    else if(k === 'Tab'){
+      if(listaAbierta && itemsMostrados.length){ e.preventDefault(); moverActivo(e.shiftKey ? -1 : 1); }
+    }
+    else if(k === 'Enter'){ if(listaAbierta && itemActivo >= 0){ e.preventDefault(); elegirActivo(); } }
+    else if(k === 'Escape'){ if(listaAbierta){ e.preventDefault(); cerrarLista(); } }
+  });
+
+  $('#listaItems').addEventListener('mousedown', e => {
+    const el = e.target.closest('.item');
+    e.preventDefault();
+    if(!el) return;
+    const it = allItems[parseInt(el.dataset.idx, 10)];
+    if(it) addCarrito(it);
+  });
+
+  document.addEventListener('click', e => {
+    if(!e.target.closest('.comboProducto')) cerrarLista();
+  });
+
+  $('#carrito').addEventListener('click', e => {
+    const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), del = e.target.closest('[data-del]');
+    if(inc){
+      const i = +inc.dataset.inc, c = carrito[i];
+      const st = stockDe(c);
+      if(st != null && c.qty >= st) return;
+      c.qty++;
+    }
+    else if(dec){ const i = +dec.dataset.dec; carrito[i].qty--; if(carrito[i].qty <= 0) carrito.splice(i, 1); }
+    else if(del) carrito.splice(+del.dataset.del, 1);
+    else return;
+    renderLista(); renderCarrito(); calcular();
+  });
+  $('#btnVaciar').addEventListener('click', () => { carrito = []; selPlanKey = null; renderLista(); renderCarrito(); calcular(); });
+
+  $('#selBanco').addEventListener('change', renderTarjetaSelect);
+  $('#selTarjeta').addEventListener('change', calcular);
+
+  $('#resumen').addEventListener('click', e => {
+    if(e.target.closest('.inpCuotas')) return;
+    const tr = e.target.closest('tr[data-i]'); if(!tr) return;
+    selPlanKey = tr.dataset.i; marcarSel();
+  });
+  $('#resumen').addEventListener('input', e => {
+    const inp = e.target.closest('.inpCuotas'); if(!inp) return;
+    const i = parseInt(inp.dataset.i, 10);
+    let v = parseInt(inp.value, 10); if(!(v > 0)) v = 1;
+    varCuotas[i] = v;
+    actualizarFila(i);
+  });
+
+  $('#btnWa').addEventListener('click', copiarWa);
+
+  ['btnRecProteccion','btnRecProtegido','btnRecRevendedor','btnRecLucas'].forEach(id => {
+    const b = document.getElementById(id);
+    b.addEventListener('click', () => toggleRecargo(b.dataset.rec));
+  });
+
+  bindDrop('#dropCel', '#fileXlsCel', procesarPlanilla);
+  bindDrop('#dropArt', '#fileXlsArt', procesarArticulos);
+
+  $('#btnBorrarCel').addEventListener('click', () => {
+    if(!confirm('¿Borrar el stock de celulares?')) return;
+    stockCel = []; guardarCel(); renderStockInfo(); renderLista(); calcular();
+  });
+  $('#btnBorrarArt').addEventListener('click', () => {
+    if(!confirm('¿Borrar el stock de artículos?')) return;
+    stockArt = []; guardarArt(); renderStockInfo(); renderLista(); calcular();
+  });
+
+  const tb = $('#tablaPlanes tbody');
+  tb.addEventListener('input', debounce(recolectarGuardar, 500));
+  tb.addEventListener('change', () => recolectarGuardar());
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('[data-del]');
+    if(b) eliminarPlan(parseInt(b.dataset.del, 10));
+  });
+  $('#btnAddPlan').addEventListener('click', agregarPlan);
+  $('#btnResetPlanes').addEventListener('click', resetPlanes);
+}
+
+/* ===================== Conexión con el Panel (depósito central de Excel) ===================== */
+async function panelLista(){
+  try { const r = await fetch('/api/archivos', { cache:'no-store' }); if(r.ok) return (await r.json()).archivos || {}; } catch(e){}
+  return null;
+}
+function subirAlPanel(tipo, file){
+  try { fetch('/api/archivos/' + tipo, { method:'POST', headers:{'Content-Type':file.type||'application/octet-stream','X-Nombre':encodeURIComponent(file.name)}, body:file }).then(r=>r.json()).then(j=>{ if(j&&j.archivo&&j.archivo.fecha) localStorage.setItem('panel_fecha_'+tipo,j.archivo.fecha); }).catch(function(){}); } catch(e){}
+}
+async function bajarDelPanelPre(){
+  const lista = await panelLista();
+  if(!lista) return;
+  const p = lista.precios;
+  if(p && p.cargado && p.fecha && localStorage.getItem('panel_fecha_precios') !== p.fecha){
+    try {
+      const r = await fetch('/api/archivos/precios', { cache:'no-store' });
+      if(r.ok){ const buf = await r.arrayBuffer(); localStorage.setItem('panel_fecha_precios', p.fecha); autoCarga = true; procesarPlanilla(new File([buf], p.nombre || 'precios.xlsx')); }
+    } catch(e){}
+  }
+  const s = lista.stock;
+  if(s && s.cargado && s.fecha && localStorage.getItem('panel_fecha_stock') !== s.fecha){
+    try {
+      const r = await fetch('/api/archivos/stock', { cache:'no-store' });
+      if(r.ok){ const buf = await r.arrayBuffer(); localStorage.setItem('panel_fecha_stock', s.fecha); autoCarga = true; procesarArticulos(new File([buf], s.nombre || 'stock.xlsx')); }
+    } catch(e){}
+  }
+}
+
+/* ===================== Init ===================== */
+async function init(){
+  cargarTodo();
+  bindTabs();
+  bindEventos();
+  if(MODO_COMPARTIDO){
+    SOLO_LECTURA = true;
+    await cargarDatosCompartidos();
+  } else {
+    await syncCargar();
+  }
+  renderPlanes();
+  renderRegla();
+  renderStockInfo();
+  renderLista();
+  renderCarrito();
+  renderBancoSelect();
+  renderToggles();
+  aplicarModoLectura();
+  if(!MODO_COMPARTIDO) bajarDelPanelPre();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
+

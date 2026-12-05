@@ -1,0 +1,17 @@
+============================================================
+   PRECIOS CELUS  (version compartida)
+============================================================
+
+No hace falta instalar nada. Solo abri el link que te pasaron
+en el navegador (Chrome o Edge, en la compu o en el celular).
+
+- La calculadora ya viene con los precios y el stock cargados.
+- Elegis productos, banco y tarjeta: te dice las cuotas, el
+  interes y el posnet.
+- Toca "Copiar mensaje a WhatsApp" y pegalo en WhatsApp.
+
+Los precios son los del local. Para verlos actualizados,
+recarga la pagina (boton de recargar, o F5 en la compu).
+
+No se puede cambiar nada de la configuracion (es solo lectura).
+============================================================
