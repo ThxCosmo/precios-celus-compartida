@@ -190,11 +190,30 @@ button.toggle.on:hover{background:var(--ok)}
 .result tbody tr:hover{background:var(--fondo)}
 .result tbody tr.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-fondo)}
 .result .nota{font-size:var(--texto-xs);color:var(--texto-sutil);margin-top:3px}
+.resumen-credito{display:flex;flex-direction:column;gap:var(--esp-2);margin-top:var(--esp-2)}
+.resumen-credito .linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 18px;border-radius:var(--radio);background:var(--fondo-claro);border:1px solid var(--borde)}
+.resumen-credito .linea .k{color:var(--texto-medio);font-size:var(--texto-lg);font-weight:600}
+.resumen-credito .linea .v{font-weight:700;font-size:var(--texto-lg);white-space:nowrap}
+.resumen-credito .linea.total{background:var(--ok-fondo);border-color:var(--ok-borde)}
+.resumen-credito .linea.total .k{color:var(--ok)}
+.resumen-credito .linea.total .v{font-size:var(--texto-xl);color:var(--ok)}
+.resumen-entrega .re-inputs{display:flex;gap:16px;flex-wrap:wrap}
+.resumen-entrega .re-inputs label{display:flex;align-items:center;gap:8px;font-size:var(--texto-md);color:var(--texto-medio);font-weight:600}
+.resumen-entrega .re-inputs input{width:130px;padding:9px 11px;border:1px solid var(--borde-fuerte);border-radius:var(--radio-chico);font-size:var(--texto-md);text-align:right;font-family:inherit}
+.resumen-credito .linea.entrega{background:var(--marca-fondo);border-color:var(--marca-borde)}
+.resumen-credito .linea.entrega .k{color:var(--marca-texto)}
+.resumen-credito .linea.entrega .v{font-size:var(--texto-xl);color:var(--marca-texto)}
 .inpCuotas{width:72px;padding:5px 6px;border-radius:var(--radio-chico);border:1px solid var(--borde);background:var(--superficie);color:var(--texto);font-size:var(--texto-sm);text-align:right}
 .badge{display:inline-block;padding:2px 9px;border-radius:var(--radio-pildora);font-size:var(--texto-xs);font-weight:700;white-space:nowrap}
 .badge.sugerir{background:var(--ok-fondo);color:var(--ok);border:1px solid var(--ok-borde)}
 .badge.no{background:var(--peligro-fondo);color:var(--peligro-texto);border:1px solid var(--peligro-borde)}
 .badge.ofrecer{background:var(--fondo);color:var(--texto-medio);border:1px solid var(--borde)}
+.badge-posnet{display:inline-block;padding:2px 10px;border-radius:var(--radio-pildora);font-size:var(--texto-xs);font-weight:700;white-space:nowrap;border:1px solid transparent;line-height:1.5}
+.badge-posnet.mp{background:#fff3b0;color:#6b4f00;border-color:#efd24d}
+.badge-posnet.nave{background:#efe6ff;color:#5b21b6;border-color:#c9b3f5}
+.badge-posnet.nacion{background:#dcf3ff;color:#065a7d;border-color:#a6d9f0}
+.badge-posnet.macro{background:#dbeafe;color:#1d4ed8;border-color:#a9c8f8}
+.badge-posnet.otro{background:var(--fondo);color:var(--texto-medio);border-color:var(--borde)}
 .aviso{background:var(--alerta-fondo);border:1px solid var(--alerta-borde);color:var(--alerta-texto);border-radius:var(--radio-chico);padding:var(--esp-3);font-size:var(--texto-md)}
 .pill{font-size:var(--texto-sm);color:var(--texto-medio);margin-top:var(--esp-2)}
 .guardado{color:var(--ok);font-size:var(--texto-sm);opacity:0;transition:var(--transicion-lenta)}
@@ -241,7 +260,7 @@ h3.regla{font-size:var(--texto-md);color:var(--texto);margin:var(--esp-4) 0 var(
     <label style="margin-top:12px">Vendedores (se pueden acumular)</label>
     <div class="botones-recargo">
       <button type="button" id="btnRecRevendedor" class="toggle" data-rec="revendedor">revendedores +10%</button>
-      <button type="button" id="btnRecLucas" class="toggle" data-rec="lucas">Lucas +30%</button>
+      <button type="button" id="btnRecLucas" class="toggle" data-rec="lucas">Luca Losada +30%</button>
     </div>
     <p class="pill" id="recargoPill">Cada recargo se aplica en cadena: garantía → vendedores → interés de la tarjeta.</p>
   </div>
@@ -298,7 +317,7 @@ h3.regla{font-size:var(--texto-md);color:var(--texto);margin:var(--esp-4) 0 var(
 
   <div class="card">
     <h2>Bancos y tarjetas</h2>
-    <p class="pill">Regla de cobro. <b>Cuotas</b> vacío = a elección del cliente (editable en la calculadora). <b>Bandera</b>: OFRECER / SUGERIDO. <b>Interés en</b>: <b>Cuota</b> = se suma a la cuota; <b>Límite</b> = no se le muestra al cliente, solo consume su límite (ej: Crédito Directo 25%).</p>
+    <p class="pill">Regla de cobro. <b>Cuotas</b> vacío = a elección del cliente (editable en la calculadora). <b>Bandera</b>: OFRECER / SUGERIDO. <b>Interés en</b>: <b>Cuota</b> = se suma a la cuota; <b>Adelanto</b> = el interés se cobra adelantado (Crédito Directo); <b>Límite</b> = no se le muestra al cliente, solo consume su límite.</p>
     <div style="overflow-x:auto">
       <table class="tabla" id="tablaPlanes">
         <thead><tr>
@@ -327,7 +346,7 @@ h3.regla{font-size:var(--texto-md);color:var(--texto);margin:var(--esp-4) 0 var(
 <script>
 'use strict';
 /* ===================== Constantes ===================== */
-const LS_PLANES = 'pc_planes_v5';
+const LS_PLANES = 'pc_planes_v6';
 const LS_CEL    = 'pc_cel_v1';
 const LS_ART    = 'pc_art_v1';
 const LS_CEL_META = 'pc_cel_meta_v1';
@@ -346,9 +365,9 @@ function _std(tarjetas){
     { tarjetas, cuotas:1,  tasa:0,  posnet:'POSNET NAVE',  flag:'ofrecer', nota:'' },
     { tarjetas, cuotas:3,  tasa:0,  posnet:'POSNET NAVE',  flag:'ofrecer', nota:'' },
     { tarjetas, cuotas:6,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Mayor cantidad de cuotas SIN interés' },
-    { tarjetas, cuotas:9,  tasa:15, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
-    { tarjetas, cuotas:12, tasa:20, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
-    { tarjetas, cuotas:18, tasa:25, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
+    { tarjetas, cuotas:9,  tasa:20, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas, cuotas:12, tasa:25, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas, cuotas:18, tasa:30, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
   ];
 }
 function _p(emisor, arr){ return arr.map(o => Object.assign({ emisor }, o)); }
@@ -357,31 +376,59 @@ const PLANES_DEFAULT = [].concat(
   _p('Otro banco (Visa/Master)', _std('Visa, Master')),
   _p('Naranja X', [
     { tarjetas:'Naranja',       cuotas:6,  tasa:0,  posnet:'MERCADO PAGO (Naranja X)', flag:'ofrecer', nota:'Solo si no se puede pasar por NAVE' },
+    { tarjetas:'Naranja',       cuotas:12, tasa:25, posnet:'POSNET MACRO', flag:'ofrecer', nota:'Tarjeta Naranja X común' },
     { tarjetas:'Visa, Master',  cuotas:1,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Siempre intentar Naranja Visa/Master por NAVE' },
     { tarjetas:'Visa, Master',  cuotas:3,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Siempre intentar Naranja Visa/Master por NAVE' },
     { tarjetas:'Visa, Master',  cuotas:6,  tasa:0,  posnet:'POSNET NAVE',  flag:'sugerir', nota:'Siempre intentar Naranja Visa/Master por NAVE' },
-    { tarjetas:'Visa, Master',  cuotas:9,  tasa:15, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
-    { tarjetas:'Visa, Master',  cuotas:12, tasa:20, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
-    { tarjetas:'Visa, Master',  cuotas:18, tasa:25, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
+    { tarjetas:'Visa, Master',  cuotas:9,  tasa:20, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master',  cuotas:12, tasa:25, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master',  cuotas:18, tasa:30, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
   ]),
-  _p('Banco Macro', _std('Visa, Master').concat([
-    { tarjetas:'Visa, Master, Amex', cuotas:12, tasa:0, posnet:'PAYWAY (Macro)', flag:'sugerir', nota:'Promo Macro (Visa/Master/Amex): usar ÚNICAMENTE 12 cuotas, no pasar en menos' }
-  ])),
-  _p('Banco Nación (BNA)', _std('Visa, Master').concat([
-    { tarjetas:'Visa, Master', cuotas:3,  tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'La app puede mostrar más cuotas: NO usar más de 12' },
-    { tarjetas:'Visa, Master', cuotas:6,  tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
-    { tarjetas:'Visa, Master', cuotas:9,  tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
-    { tarjetas:'Visa, Master', cuotas:12, tasa:0, posnet:'PAGOS NACIÓN (App)', flag:'sugerir', nota:'NO usar más de 12 cuotas' }
-  ])),
-  _p('Banco Santa Fe / Entre Ríos', _std('Visa, Master').concat([
-    { tarjetas:'Visa, Master', cuotas:3, tasa:0, posnet:'PLUSPAGOS', flag:'ofrecer', nota:'Voucher SANTAFE10 = 10% de descuento' },
-    { tarjetas:'Visa, Master', cuotas:6, tasa:0, posnet:'PLUSPAGOS', flag:'sugerir', nota:'Voucher SANTAFE10 = 10% de descuento' }
-  ])),
+  _p('Tarjeta Mercado Pago', [
+    { tarjetas:'Mercado Pago', cuotas:1, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Mercado Pago', cuotas:3, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Mercado Pago', cuotas:6, tasa:0, posnet:'MERCADO PAGO', flag:'sugerir', nota:'' }
+  ]),
+  _p('Cabal / American Express', [
+    { tarjetas:'Cabal, Amex', cuotas:1, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Cabal, Amex', cuotas:2, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Cabal, Amex', cuotas:3, tasa:0, posnet:'MERCADO PAGO', flag:'sugerir', nota:'' }
+  ]),
+  _p('Internacionales / no bancarizadas', [
+    { tarjetas:'Internacional', cuotas:1, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
+  ]),
+  _p('Tarjeta Mercado Pago', [
+    { tarjetas:'Mercado Pago', cuotas:1, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Mercado Pago', cuotas:3, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Mercado Pago', cuotas:6, tasa:0, posnet:'MERCADO PAGO', flag:'sugerir', nota:'' }
+  ]),
+  _p('Cabal / American Express', [
+    { tarjetas:'Cabal, Amex', cuotas:1, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Cabal, Amex', cuotas:2, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Cabal, Amex', cuotas:3, tasa:0, posnet:'MERCADO PAGO', flag:'sugerir', nota:'' }
+  ]),
+  _p('Internacionales / no bancarizadas', [
+    { tarjetas:'Internacional', cuotas:1, tasa:0, posnet:'MERCADO PAGO', flag:'ofrecer', nota:'' }
+  ]),
+  _p('Banco Macro', [
+    { tarjetas:'Visa, Master, Amex', cuotas:6,  tasa:0, posnet:'POSNET MACRO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master, Amex', cuotas:9,  tasa:0, posnet:'POSNET MACRO', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master, Amex', cuotas:12, tasa:0, posnet:'POSNET MACRO', flag:'sugerir', nota:'' }
+  ]),
+  _p('Banco Nación (BNA)', [
+    { tarjetas:'Visa, Master', cuotas:1,  tasa:0,  posnet:'POSNET NAVE',      flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master', cuotas:3,  tasa:0,  posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master', cuotas:6,  tasa:0,  posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master', cuotas:9,  tasa:0,  posnet:'PAGOS NACIÓN (App)', flag:'ofrecer', nota:'' },
+    { tarjetas:'Visa, Master', cuotas:12, tasa:0,  posnet:'PAGOS NACIÓN (App)', flag:'sugerir', nota:'NO usar más de 12 cuotas' },
+    { tarjetas:'Visa, Master', cuotas:18, tasa:30, posnet:'MERCADO PAGO',     flag:'ofrecer', nota:'' }
+  ]),
+  _p('Banco Santa Fe / Entre Ríos', _std('Visa, Master')),
   _p('Finanya', [{ tarjetas:'', cuotas:3, tasa:0,  posnet:'Otras webs', flag:'ofrecer', nota:'' }]),
   _p('Jerárquicos', [{ tarjetas:'', cuotas:3, tasa:0,  posnet:'Otras webs', flag:'ofrecer', nota:'' }]),
   _p('Go Cuotas', [{ tarjetas:'', cuotas:4, tasa:10, posnet:'GO CUOTAS', flag:'ofrecer', nota:'' }]),
-  _p('Go Celular', [{ tarjetas:'', cuotas:9, tasa:25, posnet:'GO CELULAR', flag:'ofrecer', nota:'' }]),
-  _p('Crédito Directo', [{ tarjetas:'', cuotas:0, tasa:25, posnet:'Página web (Crédito Directo)', flag:'ofrecer', modo:'limite', nota:'Cuotas a elección. El 25% NO se le muestra al cliente: la cuota es base ÷ cuotas y el 25% solo consume límite.' }]),
+  _p('Go Celular', [{ tarjetas:'', cuotas:9, tasa:35, posnet:'GO CELULAR', flag:'ofrecer', nota:'' }]),
+  _p('Crédito Directo', [{ tarjetas:'', cuotas:0, tasa:25, posnet:'Página web (Crédito Directo)', flag:'ofrecer', modo:'adelanto', nota:'' }]),
   _p('Créditos personales', [{ tarjetas:'', cuotas:0, tasa:10, posnet:'—', flag:'ofrecer', nota:'Interés a convenir según cliente y financiera' }])
 );
 
@@ -392,6 +439,7 @@ let stockArt = [];
 let carrito = [];
 let allItems = [];
 let varCuotas = {};
+let varAprobado = {};
 let selPlanKey = null;
 let recargos = { proteccion:'', revendedor:false, lucas:false };
 let listaAbierta = false;
@@ -400,6 +448,8 @@ let itemsMostrados = [];
 
 /* ===================== Utilidades ===================== */
 const $ = s => document.querySelector(s);
+
+function normModo(m){ return m === 'adelanto' ? 'adelanto' : (m === 'limite' ? 'limite' : 'cuota'); }
 
 function norm(v){
   return String(v == null ? '' : v)
@@ -451,6 +501,19 @@ function badge(f){
   if(f === 'sugerir') return '<span class="badge sugerir">SUGERIDO</span>';
   return '<span class="badge ofrecer">OFRECER</span>';
 }
+function posnetClase(nombre){
+  const t = norm(nombre || '');
+  if(t.includes('MERCADO PAGO')) return 'mp';
+  if(t.includes('NAVE')) return 'nave';
+  if(t.includes('NACION')) return 'nacion';
+  if(t.includes('MACRO')) return 'macro';
+  return 'otro';
+}
+function posnetBadge(nombre){
+  const s = (nombre == null ? '' : String(nombre)).trim();
+  if(!s) return esc('—');
+  return '<span class="badge-posnet ' + posnetClase(s) + '">' + esc(s) + '</span>';
+}
 
 /* ===================== Almacenamiento ===================== */
 function leerLS(k){
@@ -467,7 +530,7 @@ function cargarTodo(){
   let m = null;
   try { m = JSON.parse(localStorage.getItem(LS_PLANES)); } catch(e){}
   if(Array.isArray(m) && m.length){
-    planes = m.map(p => ({ emisor:p.emisor || '', tarjetas:p.tarjetas || '', cuotas:+p.cuotas || 0, tasa:+p.tasa || 0, posnet:p.posnet || '', flag:p.flag || 'ofrecer', modo:(p.modo === 'limite' ? 'limite' : 'cuota'), nota:p.nota || '' }));
+    planes = m.map(p => ({ emisor:p.emisor || '', tarjetas:p.tarjetas || '', cuotas:+p.cuotas || 0, tasa:+p.tasa || 0, posnet:p.posnet || '', flag:p.flag || 'ofrecer', modo:normModo(p.modo), nota:p.nota || '' }));
   } else {
     planes = JSON.parse(JSON.stringify(PLANES_DEFAULT));
   }
@@ -517,7 +580,7 @@ function camposCompartidos(){
 function aplicarCompartidos(d){
   if(!d) return;
   if(Array.isArray(d.planes)){
-    planes = d.planes.map(p => ({ emisor:p.emisor || '', tarjetas:p.tarjetas || '', cuotas:+p.cuotas || 0, tasa:+p.tasa || 0, posnet:p.posnet || '', flag:p.flag || 'ofrecer', modo:(p.modo === 'limite' ? 'limite' : 'cuota'), nota:p.nota || '' }));
+    planes = d.planes.map(p => ({ emisor:p.emisor || '', tarjetas:p.tarjetas || '', cuotas:+p.cuotas || 0, tasa:+p.tasa || 0, posnet:p.posnet || '', flag:p.flag || 'ofrecer', modo:normModo(p.modo), nota:p.nota || '' }));
   }
   if(Array.isArray(d.celulares)) stockCel = d.celulares.map(a => ({ origen:a[0], marca:a[1], nombre:a[2], base:a[3], tipo:a[4] || '', stock:(a[5] === '' || a[5] == null) ? null : (+a[5] || 0) }));
   if(Array.isArray(d.articulos)) stockArt = d.articulos.map(a => ({ origen:a[0], marca:a[1], nombre:a[2], base:a[3], tipo:a[4] || '', stock:(a[5] === '' || a[5] == null) ? null : (+a[5] || 0) }));
@@ -843,7 +906,7 @@ function descRecargos(){
   if(recargos.proteccion === 'extendida') L.push('Protección extendida +15%');
   else if(recargos.proteccion === 'protegida') L.push('Celular protegido +30%');
   if(recargos.revendedor) L.push('revendedores +10%');
-  if(recargos.lucas) L.push('Lucas +30%');
+  if(recargos.lucas) L.push('Luca Losada +30%');
   return L;
 }
 function renderToggles(){
@@ -944,6 +1007,40 @@ function planesDe(emisor, tarjeta){
   });
 }
 
+/* Devuelve, para cada tarjeta y cantidad de cuotas, un solo plan: el de menor
+   interés. Si dos empatan en interés, se queda con el último (el más específico).
+   Las cuotas "a elección" (cuotas = 0) no se filtran. */
+function mejoresPlanes(list, tarjetaFija){
+  const ganador = {}, orden = [];
+  list.forEach(p => {
+    if(!(p.cuotas > 0)) return;               // cuotas "a elección": se dejan tal cual
+    const clave = (tarjetaFija ? '' : (p.tarjetas || '') + '|') + p.cuotas;
+    if(!(clave in ganador)){ ganador[clave] = p; orden.push(clave); }
+    else {
+      const act = ganador[clave];
+      if(p.tasa < act.tasa) ganador[clave] = p;          // gana el de menor interés
+      else if(p.tasa === act.tasa) ganador[clave] = p;   // empate: gana el último (más específico)
+    }
+  });
+  const fijos = orden.map(k => ganador[k]).sort((a, b) => a.cuotas - b.cuotas);
+  const editables = list.filter(p => !(p.cuotas > 0));
+  return fijos.concat(editables);
+}
+
+/* Crédito personal: plan en cuotas sin número fijo (modo cuota).
+   Se muestra como mercadería + interés + total, sin elegir cuotas. */
+function esCreditoPersonal(p){
+  return normModo(p.modo) === 'cuota' && !(p.cuotas > 0);
+}
+
+/* Go Cuotas, Go Celular y Crédito Directo (Directo con entrega).
+   Tarjeta grande con monto aprobado y cuotas editables; el cliente
+   paga el interés aparte para retirar el equipo. */
+function esEntrega(p){
+  const e = norm(p.emisor || '');
+  return e.includes('GO CUOTAS') || e.includes('GO CELULAR') || e.includes('DIRECTO');
+}
+
 function renderBancoSelect(){
   const sel = $('#selBanco');
   const prev = sel.value;
@@ -972,8 +1069,20 @@ function renderTarjetaSelect(){
 
 /* ===================== Cálculo ===================== */
 function calcPlan(base, p){
-  const cuotas = p.cuotas > 0 ? p.cuotas : (varCuotas[p._i] || 12);
-  const modo = p.modo === 'limite' ? 'limite' : 'cuota';
+  const entrega = esEntrega(p);
+  const modo = entrega ? 'adelanto' : normModo(p.modo);
+  const defCuotas = modo === 'adelanto' ? (p.cuotas > 0 ? p.cuotas : 6) : 12;
+  const cuotas = (entrega && varCuotas[p._i] > 0)
+    ? varCuotas[p._i]
+    : (p.cuotas > 0 ? p.cuotas : (varCuotas[p._i] || defCuotas));
+  if(modo === 'adelanto'){
+    const total = base * (1 + (p.tasa || 0) / 100);
+    const aprobado = (varAprobado[p._i] != null) ? varAprobado[p._i] : base;
+    const cuota = aprobado / cuotas;
+    const falta = Math.max(0, total - aprobado);
+    const retirar = cuota + falta;
+    return { cuotas, total, cuota, falta, retirar, aprobado, modo, entrega };
+  }
   if(modo === 'limite'){
     // El cliente paga solo el base (cuota = base ÷ cuotas).
     // El interés NO se muestra: solo lo consume el límite del cliente (base × (1+tasa)).
@@ -990,6 +1099,43 @@ function marcarSel(){
   });
 }
 
+/* Tarjeta grande de entrega (Go Cuotas / Go Celular / Crédito Directo):
+   muestra Monto aprobado y Cuotas editables + resumen. */
+function renderEntrega(p, base){
+  const c = calcPlan(base, p);
+  const aprobadoVal = (varAprobado[p._i] != null) ? varAprobado[p._i] : Math.round(base);
+  return '<div class="resumen-credito resumen-entrega">' +
+    '<div class="re-inputs">' +
+      '<label>Monto aprobado $ <input type="text" inputmode="numeric" class="inpAprobado" data-i="' + p._i + '" value="' + aprobadoVal + '"></label>' +
+      '<label>Cuotas <input type="number" min="1" class="inpCuotas" data-i="' + p._i + '" value="' + c.cuotas + '"></label>' +
+    '</div>' +
+    '<div class="linea"><span class="k">Mercadería</span><span class="v e-mercaderia">' + fmt(base) + '</span></div>' +
+    '<div class="linea"><span class="k">Interés a agregar</span><span class="v e-interes">' + fmt(c.total - base) + '</span></div>' +
+    '<div class="linea"><span class="k">Valor cuota</span><span class="v e-cuota">' + fmt(c.cuota) + '</span></div>' +
+    '<div class="linea total"><span class="k">Total a pagar</span><span class="v e-total">' + fmt(c.total) + '</span></div>' +
+    '<div class="linea entrega"><span class="k">Para retirar</span><span class="v e-retirar">' + fmt(c.retirar) + '</span></div>' +
+  '</div>';
+}
+
+function actualizarEntrega(i){
+  const card = document.querySelector('#resumen .resumen-entrega');
+  if(!card) return;
+  const p = Object.assign({}, planes[i], { _i:i });
+  const base = baseConRecargos();
+  const c = calcPlan(base, p);
+  function setVal(sel, val){ const el = card.querySelector(sel); if(el) el.textContent = val; }
+  setVal('.e-mercaderia', fmt(base));
+  setVal('.e-interes', fmt(c.total - base));
+  setVal('.e-cuota', fmt(c.cuota));
+  setVal('.e-total', fmt(c.total));
+  setVal('.e-retirar', fmt(c.retirar));
+}
+
+function refrescarResultado(i){
+  actualizarFila(i);
+  actualizarEntrega(i);
+}
+
 function calcular(){
   const cont = $('#resumen');
   const btnWa = $('#btnWa');
@@ -999,7 +1145,7 @@ function calcular(){
   if(!carrito.length){ cont.innerHTML = '<div class="vacio">Agregá uno o más productos en el paso 1.</div>'; btnWa.disabled = true; return; }
   if(!emi){ cont.innerHTML = '<div class="vacio">Elegí un banco/emisor.</div>'; btnWa.disabled = true; return; }
 
-  const list = planesDe(emi, tar);
+  const list = mejoresPlanes(planesDe(emi, tar), !!(tar && tar !== '__ALL__'));
   if(!list.length){
     cont.innerHTML = '<div class="vacio">No hay planes cargados para <b>' + esc(emi) + '</b>' + (tar && tar !== '__ALL__' ? ' · ' + esc(tar) : '') + '.</div>';
     btnWa.disabled = true; return;
@@ -1011,11 +1157,40 @@ function calcular(){
     const flag = p.flag || 'ofrecer';
     const celCuotas = p.cuotas > 0
       ? (c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas'))
-      : ('<input type="number" min="1" class="inpCuotas" data-i="' + p._i + '" value="' + (varCuotas[p._i] || 12) + '"> cuotas');
+      : ('<input type="number" min="1" class="inpCuotas" data-i="' + p._i + '" value="' + c.cuotas + '"> cuotas');
+    if(esCreditoPersonal(p)){
+      const mercaderia = base;
+      const interes = c.total - base;
+      const total = c.total;
+      return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
+        '<td class="c-cuotas">—</td>' +
+        '<td>' + pct(p.tasa) + '</td>' +
+        '<td>' + posnetBadge(p.posnet) + '</td>' +
+        '<td class="c-cuota">—</td>' +
+        '<td class="c-total">' + fmt(total) + '</td>' +
+        '<td>' + badge(flag) +
+          '<div class="nota">Mercadería: ' + fmt(mercaderia) + '</div>' +
+          '<div class="nota">Interés a agregar: ' + fmt(interes) + '</div>' +
+          '<div class="nota">Total a pagar: ' + fmt(total) + '</div>' +
+        '</td></tr>';
+    }
+    if(c.modo === 'adelanto'){
+      const quedan = c.cuotas - 1;
+      const nota = 'Monto aprobado: ' + fmt(c.aprobado) + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
+      const aprobadoInput = '<div class="nota">Monto aprobado $ <input type="text" class="inpAprobado" data-i="' + p._i + '" value="' + (varAprobado[p._i] != null ? varAprobado[p._i] : Math.round(base)) + '" style="width:90px"></div>';
+      return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
+        '<td class="c-cuotas">' + celCuotas + aprobadoInput + '</td>' +
+        '<td>' + pct(p.tasa) + ' <span class="nota">(adelantado)</span></td>' +
+        '<td>' + posnetBadge(p.posnet) + '</td>' +
+        '<td class="c-cuota">' + fmt(c.cuota) + '</td>' +
+        '<td class="c-total">' + fmt(c.total) + '</td>' +
+        '<td>' + badge(flag) + '<div class="nota c-nota">' + nota + '</div></td>' +
+        '</tr>';
+    }
     return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
       '<td class="c-cuotas">' + celCuotas + '</td>' +
       '<td>' + pct(p.tasa) + (p.modo === 'limite' ? ' <span class="nota">(límite)</span>' : '') + '</td>' +
-      '<td>' + esc(p.posnet || '—') + '</td>' +
+      '<td>' + posnetBadge(p.posnet) + '</td>' +
       '<td class="c-cuota">' + fmt(c.cuota) + '</td>' +
       '<td class="c-total">' + fmt(c.total) + '</td>' +
       '<td>' + badge(flag) + (c.modo === 'limite' ? '<div class="nota">Consume del límite: ' + fmt(c.limite) + '</div>' : '') + (p.nota ? '<div class="nota">' + esc(p.nota) + '</div>' : '') + '</td>' +
@@ -1023,14 +1198,28 @@ function calcular(){
   }).join('');
 
   const nItems = carrito.reduce((s, i) => s + i.qty, 0);
-  cont.innerHTML =
-    '<div class="pill">Productos: <b>' + nItems + '</b> · Precio base: <b>' + fmt(baseTotal()) + '</b>' +
-    (hayRecargos() ? ' · Con recargos (' + descRecargos().join(' + ') + '): <b>' + fmt(base) + '</b>' : '') +
-    (tar && tar !== '__ALL__' ? ' · Tarjeta: <b>' + esc(tar) + '</b>' : (tar === '__ALL__' ? ' · Tarjetas: <b>todas</b>' : '')) + '</div>' +
-    '<div style="overflow-x:auto"><table class="tabla result"><thead><tr>' +
-    '<th>Cuotas</th><th>Interés</th><th>Posnet</th><th>Valor cuota</th><th>Total</th><th>Indicación</th>' +
-    '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<div class="pill">Valores <b>sin redondear</b> (solo se ocultan los decimales). Tocá una fila para elegirla y copiarla a WhatsApp.</div>';
+  const soloCredito = list.length > 0 && list.every(esCreditoPersonal);
+  const soloEntrega = list.length > 0 && list.every(esEntrega);
+  if(soloCredito){
+    const c = calcPlan(base, list[0]);
+    cont.innerHTML =
+      '<div class="resumen-credito">' +
+        '<div class="linea"><span class="k">Mercadería</span><span class="v">' + fmt(base) + '</span></div>' +
+        '<div class="linea"><span class="k">Interés a agregar</span><span class="v">' + fmt(c.total - base) + '</span></div>' +
+        '<div class="linea total"><span class="k">Total a pagar</span><span class="v">' + fmt(c.total) + '</span></div>' +
+      '</div>';
+  } else if(soloEntrega){
+    cont.innerHTML = renderEntrega(list[0], base);
+  } else {
+    cont.innerHTML =
+      '<div class="pill">Productos: <b>' + nItems + '</b> · Precio base: <b>' + fmt(baseTotal()) + '</b>' +
+      (hayRecargos() ? ' · Con recargos (' + descRecargos().join(' + ') + '): <b>' + fmt(base) + '</b>' : '') +
+      (tar && tar !== '__ALL__' ? ' · Tarjeta: <b>' + esc(tar) + '</b>' : (tar === '__ALL__' ? ' · Tarjetas: <b>todas</b>' : '')) + '</div>' +
+      '<div style="overflow-x:auto"><table class="tabla result"><thead><tr>' +
+      '<th>Cuotas</th><th>Interés</th><th>Posnet</th><th>Valor cuota</th><th>Total</th><th>Indicación</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="pill">Valores <b>sin redondear</b> (solo se ocultan los decimales). Tocá una fila para elegirla y copiarla a WhatsApp.</div>';
+  }
 
   if(selPlanKey == null || !list.some(p => String(p._i) === String(selPlanKey))){
     const sug = list.find(p => p.flag === 'sugerir') || list[0];
@@ -1048,12 +1237,20 @@ function actualizarFila(i){
   const cu = tr.querySelector('.c-cuota'), to = tr.querySelector('.c-total');
   if(cu) cu.textContent = fmt(c.cuota);
   if(to) to.textContent = fmt(c.total);
+  if(c.modo === 'adelanto'){
+    const nota = tr.querySelector('.c-nota');
+    if(nota){
+      const quedan = c.cuotas - 1;
+      nota.textContent = 'Monto aprobado: ' + fmt(c.aprobado) + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
+    }
+  }
 }
 
 /* ===================== WhatsApp ===================== */
 function planSeleccionado(){
   const emi = $('#selBanco').value;
-  const list = planesDe(emi, $('#selTarjeta').value);
+  const t = $('#selTarjeta').value;
+  const list = mejoresPlanes(planesDe(emi, t), !!(t && t !== '__ALL__'));
   if(!list.length) return null;
   return list.find(p => String(p._i) === String(selPlanKey)) || list.find(p => p.flag === 'sugerir') || list[0];
 }
@@ -1061,6 +1258,35 @@ function mensajeWa(){
   if(!carrito.length) return '';
   const p = planSeleccionado(); if(!p) return '';
   const c = calcPlan(baseConRecargos(), p);
+  if(c.modo === 'adelanto'){
+    const L = [];
+    L.push('Hola, con su DNI aprobó ' + fmt(c.aprobado) + ' en ' + c.cuotas + ' cuotas de ' + fmt(c.cuota) + ',');
+    if(c.falta > 0){
+      L.push('*Para retirar: ' + fmt(c.retirar) + '. Luego ' + (c.cuotas - 1) + ' cuota' + ((c.cuotas - 1) === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.*');
+    } else {
+      L.push('*abona la primera cuota para retirar.*');
+    }
+    L.push('>> (Recuerde traer DNI + Tarjeta de débito o mercado pago para descontar la primer cuota)');
+    L.push('');
+    L.push('Estamos en Córdoba 988. Horarios: Lunes a Sábados de 9 a 20hs. Rosario Zona Centro');
+    L.push('Te esperamos hoy?');
+    return L.join('\n');
+  }
+  if(esCreditoPersonal(p)){
+    const base = baseConRecargos();
+    const total = c.total;
+    const interes = total - base;
+    const L = [];
+    L.push('*PRECIOS CELUS* 🟠');
+    L.push('');
+    L.push('📱 *Tu compra:*');
+    carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
+    L.push('');
+    L.push('💰 *Mercadería: ' + fmt(base) + '*');
+    L.push('➕ *Interés (' + pct(p.tasa) + '): ' + fmt(interes) + '*');
+    L.push('✅ *Total a pagar: ' + fmt(total) + '*');
+    return L.join('\n');
+  }
   const L = [];
   L.push('*PRECIOS CELUS* 🟠');
   L.push('Te pasamos el precio en *' + c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas') + '*:');
@@ -1088,7 +1314,7 @@ async function copiarWa(){
 
 /* ===================== Configuración: tabla de planes ===================== */
 const FLAG_LABEL = { ofrecer:'OFRECER', sugerir:'SUGERIDO' };
-const MODO_LABEL = { cuota:'Cuota', limite:'Límite' };
+const MODO_LABEL = { cuota:'Cuota', limite:'Límite', adelanto:'Adelanto' };
 
 function renderPlanes(){
   const tb = $('#tablaPlanes tbody');
@@ -1098,8 +1324,8 @@ function renderPlanes(){
       '<td><input type="text" data-f="tarjetas" value="' + esc(p.tarjetas || '') + '"></td>' +
       '<td><input type="text" data-f="cuotas" style="width:64px" value="' + (p.cuotas > 0 ? p.cuotas : '') + '" placeholder="a elección"></td>' +
       '<td><input type="text" data-f="tasa" style="width:70px" value="' + (p.tasa || 0) + '"></td>' +
-      '<td><select data-f="modo">' + ['cuota','limite'].map(m =>
-        '<option value="' + m + '"' + ((p.modo === 'limite' ? 'limite' : 'cuota') === m ? ' selected' : '') + '>' + MODO_LABEL[m] + '</option>').join('') + '</select></td>' +
+      '<td><select data-f="modo">' + ['cuota','limite','adelanto'].map(m =>
+        '<option value="' + m + '"' + (normModo(p.modo) === m ? ' selected' : '') + '>' + MODO_LABEL[m] + '</option>').join('') + '</select></td>' +
       '<td><input type="text" data-f="posnet" value="' + esc(p.posnet || '') + '"></td>' +
       '<td><select data-f="flag">' + ['ofrecer','sugerir'].map(f =>
         '<option value="' + f + '"' + (p.flag === f ? ' selected' : '') + '>' + FLAG_LABEL[f] + '</option>').join('') + '</select></td>' +
@@ -1153,7 +1379,7 @@ function renderRegla(){
     const rows = list.map(p =>
       '<tr><td>' + (p.tarjetas ? esc(p.tarjetas) : '—') + '</td>' +
       '<td>' + (p.cuotas > 0 ? (p.cuotas + (p.cuotas === 1 ? ' pago' : ' cuotas')) : 'a elección') + '</td>' +
-      '<td>' + pct(p.tasa) + (p.modo === 'limite' ? ' (límite)' : '') + '</td>' +
+      '<td>' + pct(p.tasa) + (p.modo === 'adelanto' ? ' (adelantado)' : (p.modo === 'limite' ? ' (límite)' : '')) + '</td>' +
       '<td>' + esc(p.posnet || '—') + '</td>' +
       '<td>' + badge(p.flag) + '</td>' +
       '<td>' + (p.nota ? esc(p.nota) : '') + '</td></tr>'
@@ -1236,16 +1462,25 @@ function bindEventos(){
   $('#selTarjeta').addEventListener('change', calcular);
 
   $('#resumen').addEventListener('click', e => {
-    if(e.target.closest('.inpCuotas')) return;
+    if(e.target.closest('.inpCuotas') || e.target.closest('.inpAprobado')) return;
     const tr = e.target.closest('tr[data-i]'); if(!tr) return;
     selPlanKey = tr.dataset.i; marcarSel();
   });
   $('#resumen').addEventListener('input', e => {
+    const inpA = e.target.closest('.inpAprobado');
+    if(inpA){
+      const i = parseInt(inpA.dataset.i, 10);
+      let v = parsePrecio(inpA.value);
+      if(!(v > 0)) v = Math.round(baseConRecargos());
+      varAprobado[i] = v;
+      refrescarResultado(i);
+      return;
+    }
     const inp = e.target.closest('.inpCuotas'); if(!inp) return;
     const i = parseInt(inp.dataset.i, 10);
     let v = parseInt(inp.value, 10); if(!(v > 0)) v = 1;
     varCuotas[i] = v;
-    actualizarFila(i);
+    refrescarResultado(i);
   });
 
   $('#btnWa').addEventListener('click', copiarWa);
