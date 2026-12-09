@@ -1076,12 +1076,21 @@ function calcPlan(base, p){
     ? varCuotas[p._i]
     : (p.cuotas > 0 ? p.cuotas : (varCuotas[p._i] || defCuotas));
   if(modo === 'adelanto'){
-    const total = base * (1 + (p.tasa || 0) / 100);
+    // Se financia hasta el menor entre lo aprobado y el precio del producto.
+    const total = Math.round(base * (1 + (p.tasa || 0) / 100));
     const aprobado = (varAprobado[p._i] != null) ? varAprobado[p._i] : base;
-    const cuota = aprobado / cuotas;
-    const falta = Math.max(0, total - aprobado);
-    const retirar = cuota + falta;
-    return { cuotas, total, cuota, falta, retirar, aprobado, modo, entrega };
+    const usado = Math.min(aprobado, base);
+    const diferencia = Math.max(0, base - aprobado);
+    // Cuota terminada en 999: se redondea para arriba al mil y se le resta 1.
+    let cuota;
+    if(cuotas <= 1){
+      cuota = total;
+    } else {
+      cuota = Math.max(999, Math.ceil(usado / cuotas / 1000) * 1000 - 1);
+    }
+    // El pago al retirar absorbe el resto para que la suma cierre en el total.
+    const retirar = Math.max(0, total - (cuotas - 1) * cuota);
+    return { cuotas, total, cuota, usado, diferencia, retirar, aprobado, modo, entrega };
   }
   if(modo === 'limite'){
     // El cliente paga solo el base (cuota = base ÷ cuotas).
@@ -1110,6 +1119,8 @@ function renderEntrega(p, base){
       '<label>Cuotas <input type="number" min="1" class="inpCuotas" data-i="' + p._i + '" value="' + c.cuotas + '"></label>' +
     '</div>' +
     '<div class="linea"><span class="k">Mercadería</span><span class="v e-mercaderia">' + fmt(base) + '</span></div>' +
+    '<div class="linea"><span class="k">Monto financiado</span><span class="v e-usado">' + fmt(c.usado) + '</span></div>' +
+    '<div class="linea e-diferencia-linea"' + (c.diferencia > 0 ? '' : ' style="display:none"') + '><span class="k">Diferencia a pagar hoy</span><span class="v e-diferencia">' + fmt(c.diferencia) + '</span></div>' +
     '<div class="linea"><span class="k">Interés a agregar</span><span class="v e-interes">' + fmt(c.total - base) + '</span></div>' +
     '<div class="linea"><span class="k">Valor cuota</span><span class="v e-cuota">' + fmt(c.cuota) + '</span></div>' +
     '<div class="linea total"><span class="k">Total a pagar</span><span class="v e-total">' + fmt(c.total) + '</span></div>' +
@@ -1125,10 +1136,18 @@ function actualizarEntrega(i){
   const c = calcPlan(base, p);
   function setVal(sel, val){ const el = card.querySelector(sel); if(el) el.textContent = val; }
   setVal('.e-mercaderia', fmt(base));
+  setVal('.e-usado', fmt(c.usado));
   setVal('.e-interes', fmt(c.total - base));
   setVal('.e-cuota', fmt(c.cuota));
   setVal('.e-total', fmt(c.total));
   setVal('.e-retirar', fmt(c.retirar));
+  const difEl = card.querySelector('.e-diferencia-linea');
+  if(difEl){
+    const d = c.diferencia;
+    difEl.style.display = (d > 0) ? '' : 'none';
+    const dv = card.querySelector('.e-diferencia');
+    if(dv) dv.textContent = fmt(d);
+  }
 }
 
 function refrescarResultado(i){
@@ -1176,7 +1195,8 @@ function calcular(){
     }
     if(c.modo === 'adelanto'){
       const quedan = c.cuotas - 1;
-      const nota = 'Monto aprobado: ' + fmt(c.aprobado) + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
+      const diffTxt = c.diferencia > 0 ? ' · Diferencia hoy: ' + fmt(c.diferencia) : '';
+      const nota = 'Financia: ' + fmt(c.usado) + diffTxt + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
       const aprobadoInput = '<div class="nota">Monto aprobado $ <input type="text" class="inpAprobado" data-i="' + p._i + '" value="' + (varAprobado[p._i] != null ? varAprobado[p._i] : Math.round(base)) + '" style="width:90px"></div>';
       return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
         '<td class="c-cuotas">' + celCuotas + aprobadoInput + '</td>' +
@@ -1241,7 +1261,7 @@ function actualizarFila(i){
     const nota = tr.querySelector('.c-nota');
     if(nota){
       const quedan = c.cuotas - 1;
-      nota.textContent = 'Monto aprobado: ' + fmt(c.aprobado) + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
+      nota.textContent = 'Financia: ' + fmt(c.usado) + (c.diferencia > 0 ? ' · Diferencia hoy: ' + fmt(c.diferencia) : '') + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
     }
   }
 }
@@ -1260,16 +1280,20 @@ function mensajeWa(){
   const c = calcPlan(baseConRecargos(), p);
   if(c.modo === 'adelanto'){
     const L = [];
-    L.push('Hola, con su DNI aprobó ' + fmt(c.aprobado) + ' en ' + c.cuotas + ' cuotas de ' + fmt(c.cuota) + ',');
-    if(c.falta > 0){
-      L.push('*Para retirar: ' + fmt(c.retirar) + '. Luego ' + (c.cuotas - 1) + ' cuota' + ((c.cuotas - 1) === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.*');
+    L.push('*PRECIOS CELUS* 🟠');
+    L.push('');
+    L.push('📱 *Tu cotización:*');
+    carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
+    L.push('');
+    if(c.cuotas <= 1){
+      L.push('👉 *Para retirar hoy: ' + fmt(c.total) + '* (pago único)');
     } else {
-      L.push('*abona la primera cuota para retirar.*');
+      L.push('💳 *Plan: ' + c.cuotas + ' cuotas de ' + fmt(c.cuota) + '*');
+      L.push('👉 *Para retirar hoy: ' + fmt(c.retirar) + '* (incluye la 1ª cuota)');
+      L.push('🔁 *Quedan ' + (c.cuotas - 1) + ' cuotas de ' + fmt(c.cuota) + '*');
     }
-    L.push('>> (Recuerde traer DNI + Tarjeta de débito o mercado pago para descontar la primer cuota)');
     L.push('');
     L.push('Estamos en Córdoba 988. Horarios: Lunes a Sábados de 9 a 20hs. Rosario Zona Centro');
-    L.push('Te esperamos hoy?');
     return L.join('\n');
   }
   if(esCreditoPersonal(p)){
