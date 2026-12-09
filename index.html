@@ -1076,19 +1076,18 @@ function calcPlan(base, p){
     ? varCuotas[p._i]
     : (p.cuotas > 0 ? p.cuotas : (varCuotas[p._i] || defCuotas));
   if(modo === 'adelanto'){
-    // Se financia hasta el menor entre lo aprobado y el precio del producto.
+    // Se financia hasta el menor entre lo aprobado y el total (mercadería + interés).
     const total = Math.round(base * (1 + (p.tasa || 0) / 100));
-    const aprobado = (varAprobado[p._i] != null) ? varAprobado[p._i] : base;
-    const usado = Math.min(aprobado, base);
-    const diferencia = Math.max(0, base - aprobado);
-    // Cuota terminada en 999: se redondea para arriba al mil y se le resta 1.
+    const aprobado = (varAprobado[p._i] != null) ? varAprobado[p._i] : total;
+    const usado = Math.min(aprobado, total);
+    const diferencia = Math.max(0, total - aprobado);
     let cuota;
     if(cuotas <= 1){
       cuota = total;
     } else {
-      cuota = Math.max(999, Math.ceil(usado / cuotas / 1000) * 1000 - 1);
+      cuota = usado / cuotas;
     }
-    // El pago al retirar absorbe el resto para que la suma cierre en el total.
+    // Para retirar hoy = primera cuota (+ la diferencia si el aprobado no cubre el total).
     const retirar = Math.max(0, total - (cuotas - 1) * cuota);
     return { cuotas, total, cuota, usado, diferencia, retirar, aprobado, modo, entrega };
   }
@@ -1112,7 +1111,7 @@ function marcarSel(){
    muestra Monto aprobado y Cuotas editables + resumen. */
 function renderEntrega(p, base){
   const c = calcPlan(base, p);
-  const aprobadoVal = (varAprobado[p._i] != null) ? varAprobado[p._i] : Math.round(base);
+  const aprobadoVal = (varAprobado[p._i] != null) ? varAprobado[p._i] : c.total;
   return '<div class="resumen-credito resumen-entrega">' +
     '<div class="re-inputs">' +
       '<label>Monto aprobado $ <input type="text" inputmode="numeric" class="inpAprobado" data-i="' + p._i + '" value="' + aprobadoVal + '"></label>' +
@@ -1197,7 +1196,7 @@ function calcular(){
       const quedan = c.cuotas - 1;
       const diffTxt = c.diferencia > 0 ? ' · Diferencia hoy: ' + fmt(c.diferencia) : '';
       const nota = 'Financia: ' + fmt(c.usado) + diffTxt + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
-      const aprobadoInput = '<div class="nota">Monto aprobado $ <input type="text" class="inpAprobado" data-i="' + p._i + '" value="' + (varAprobado[p._i] != null ? varAprobado[p._i] : Math.round(base)) + '" style="width:90px"></div>';
+      const aprobadoInput = '<div class="nota">Monto aprobado $ <input type="text" class="inpAprobado" data-i="' + p._i + '" value="' + (varAprobado[p._i] != null ? varAprobado[p._i] : c.total) + '" style="width:90px"></div>';
       return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
         '<td class="c-cuotas">' + celCuotas + aprobadoInput + '</td>' +
         '<td>' + pct(p.tasa) + ' <span class="nota">(adelantado)</span></td>' +
