@@ -538,9 +538,9 @@ function cargarTodo(){
   stockArt = leerLS(LS_ART);
   recargos = cargarRecargos();
 }
-function guardarPlanes(){ try { localStorage.setItem(LS_PLANES, JSON.stringify(planes)); } catch(e){} syncGuardar(); }
-function guardarCel(){ try { localStorage.setItem(LS_CEL, JSON.stringify(stockCel.map(x => [x.origen,x.marca,x.nombre,x.base,x.tipo||'', x.stock == null ? '' : x.stock]))); } catch(e){ alert('El stock es muy grande para guardar en el navegador. Se mantiene solo esta sesión.'); } syncGuardar(); }
-function guardarArt(){ try { localStorage.setItem(LS_ART, JSON.stringify(stockArt.map(x => [x.origen,x.marca,x.nombre,x.base,x.tipo||'', x.stock == null ? '' : x.stock]))); } catch(e){ alert('El stock es muy grande para guardar en el navegador. Se mantiene solo esta sesión.'); } syncGuardar(); }
+function guardarPlanes(){ toqueLocal = true; try { localStorage.setItem(LS_PLANES, JSON.stringify(planes)); } catch(e){} syncGuardar(); }
+function guardarCel(){ toqueLocal = true; try { localStorage.setItem(LS_CEL, JSON.stringify(stockCel.map(x => [x.origen,x.marca,x.nombre,x.base,x.tipo||'', x.stock == null ? '' : x.stock]))); } catch(e){ alert('El stock es muy grande para guardar en el navegador. Se mantiene solo esta sesión.'); } syncGuardar(); }
+function guardarArt(){ toqueLocal = true; try { localStorage.setItem(LS_ART, JSON.stringify(stockArt.map(x => [x.origen,x.marca,x.nombre,x.base,x.tipo||'', x.stock == null ? '' : x.stock]))); } catch(e){ alert('El stock es muy grande para guardar en el navegador. Se mantiene solo esta sesión.'); } syncGuardar(); }
 
 function guardarMeta(tipo, nombre){
   try { localStorage.setItem(tipo === 'cel' ? LS_CEL_META : LS_ART_META, JSON.stringify({ nombre: nombre, fecha: new Date().toISOString() })); } catch(e){}
@@ -570,6 +570,7 @@ function guardarRecargos(){ try { localStorage.setItem(LS_RECARGOS, JSON.stringi
 /* ===================== Sincronización compartida (Panel) ===================== */
 const APP_KEY = 'precios';
 let SOLO_LECTURA = false;
+let toqueLocal = false; // true si el usuario cargó/guardó algo local (no pisar con datos viejos del Panel)
 function camposCompartidos(){
   return {
     planes: planes,
@@ -610,12 +611,15 @@ function syncGuardar(){
 }
 async function syncCargar(){
   let hay = false;
+  const antes = toqueLocal;
   try {
     const r = await fetch('/api/datos/' + APP_KEY, { cache:'no-store' });
     if(r.ok){
       const j = await r.json();
       SOLO_LECTURA = !!j.soloLectura;
-      if(j.datos){ aplicarCompartidos(j.datos); hay = true; }
+      // Si el usuario cargó un Excel local mientras tanto, no pisar sus datos
+      // con una lista vieja que llegó tarde desde el Panel.
+      if(j.datos && !antes && !toqueLocal){ aplicarCompartidos(j.datos); hay = true; }
     }
   } catch(e){}
   if(hay){ renderPlanes(); renderRegla(); renderStockInfo(); renderLista(); renderCarrito(); renderBancoSelect(); }
@@ -693,9 +697,17 @@ function procesarCelulares(rows, out){
     if(hIdx >= 0) break;
   }
   if(hIdx < 0) return;
+  // Columna del modelo: 'MODELO' si está; si no, la que está a la izquierda de 'EFECTIVO'.
+  let modCol = 0;
+  const hr = rows[hIdx] || [];
+  for(let c = 0; c < hr.length; c++){
+    const t = norm(hr[c]);
+    if(t === 'MODELO'){ modCol = c; break; }
+    if(t.includes('EFECTIVO')){ modCol = Math.max(0, c - 1); break; }
+  }
   for(let r = hIdx + 1; r < rows.length; r++){
     const row = rows[r] || [];
-    const modelo = String(row[0] == null ? '' : row[0]).replace(/\s+/g,' ').trim();
+    const modelo = String(row[modCol] == null ? '' : row[modCol]).replace(/\s+/g,' ').trim();
     const base = parsePrecio(row[baseCol]);
     if(!modelo || !base || base <= 0) continue;
     out.push({ origen:'CELULARES', marca: modelo.split(' ')[0], nombre: modelo, base, tipo:'' });
