@@ -190,6 +190,12 @@ button.toggle.on:hover{background:var(--ok)}
 .result tbody tr:hover{background:var(--fondo)}
 .result tbody tr.sel{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-fondo)}
 .result .nota{font-size:var(--texto-xs);color:var(--texto-sutil);margin-top:3px}
+.result tbody tr.marcada{outline:2px solid var(--marca);outline-offset:-2px;background:var(--marca-fondo)}
+.chk-col{width:34px;text-align:center}
+.chk-cuota{width:20px;height:20px;margin:0;appearance:none;-webkit-appearance:none;border:2px solid var(--borde-fuerte);border-radius:50%;background:var(--superficie);cursor:pointer;position:relative;vertical-align:middle;transition:var(--transicion)}
+.chk-cuota:hover{border-color:var(--marca)}
+.chk-cuota:checked{background:var(--marca);border-color:var(--marca)}
+.chk-cuota:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--blanco);font-size:12px;font-weight:700;line-height:1}
 .resumen-credito{display:flex;flex-direction:column;gap:var(--esp-2);margin-top:var(--esp-2)}
 .resumen-credito .linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 18px;border-radius:var(--radio);background:var(--fondo-claro);border:1px solid var(--borde)}
 .resumen-credito .linea .k{color:var(--texto-medio);font-size:var(--texto-lg);font-weight:600}
@@ -440,7 +446,8 @@ let carrito = [];
 let allItems = [];
 let varCuotas = {};
 let varAprobado = {};
-let selPlanKey = null;
+let planesMarcados = {};
+let planesMarcadosTocado = false;
 let recargos = { proteccion:'', revendedor:false, lucas:false };
 let listaAbierta = false;
 let itemActivo = -1;
@@ -1116,8 +1123,17 @@ function calcPlan(base, p){
 }
 function marcarSel(){
   Array.prototype.forEach.call(document.querySelectorAll('#resumen tr[data-i]'), tr => {
-    tr.classList.toggle('sel', tr.dataset.i === String(selPlanKey));
+    const on = !!planesMarcados[String(tr.dataset.i)];
+    tr.classList.toggle('marcada', on);
+    const chk = tr.querySelector('.chk-cuota');
+    if(chk) chk.checked = on;
   });
+}
+function toggleMarca(i){
+  planesMarcadosTocado = true;
+  const k = String(i);
+  if(planesMarcados[k]) delete planesMarcados[k]; else planesMarcados[k] = true;
+  marcarSel();
 }
 
 /* Tarjeta grande de entrega (Go Cuotas / Go Celular / Crédito Directo):
@@ -1186,6 +1202,8 @@ function calcular(){
   const rows = list.map(p => {
     const c = calcPlan(base, p);
     const flag = p.flag || 'ofrecer';
+    const marcado = !!planesMarcados[String(p._i)];
+    const chk = '<td class="chk-col"><input type="checkbox" class="chk-cuota" data-i="' + p._i + '"' + (marcado ? ' checked' : '') + '></td>';
     const celCuotas = p.cuotas > 0
       ? (c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas'))
       : ('<input type="number" min="1" class="inpCuotas" data-i="' + p._i + '" value="' + c.cuotas + '"> cuotas');
@@ -1193,7 +1211,7 @@ function calcular(){
       const mercaderia = base;
       const interes = c.total - base;
       const total = c.total;
-      return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
+      return chk + '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
         '<td class="c-cuotas">—</td>' +
         '<td>' + pct(p.tasa) + '</td>' +
         '<td>' + posnetBadge(p.posnet) + '</td>' +
@@ -1210,7 +1228,7 @@ function calcular(){
       const diffTxt = c.diferencia > 0 ? ' · Diferencia hoy: ' + fmt(c.diferencia) : '';
       const nota = 'Financia: ' + fmt(c.usado) + diffTxt + ' · Para retirar: ' + fmt(c.retirar) + '. Luego ' + quedan + ' cuota' + (quedan === 1 ? '' : 's') + ' de ' + fmt(c.cuota) + '.';
       const aprobadoInput = '<div class="nota">Monto aprobado $ <input type="text" class="inpAprobado" data-i="' + p._i + '" value="' + (varAprobado[p._i] != null ? varAprobado[p._i] : c.total) + '" style="width:90px"></div>';
-      return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
+      return chk + '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
         '<td class="c-cuotas">' + celCuotas + aprobadoInput + '</td>' +
         '<td>' + pct(p.tasa) + ' <span class="nota">(adelantado)</span></td>' +
         '<td>' + posnetBadge(p.posnet) + '</td>' +
@@ -1219,7 +1237,7 @@ function calcular(){
         '<td>' + badge(flag) + '<div class="nota c-nota">' + nota + '</div></td>' +
         '</tr>';
     }
-    return '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
+    return chk + '<tr class="f-' + flag + '" data-i="' + p._i + '">' +
       '<td class="c-cuotas">' + celCuotas + '</td>' +
       '<td>' + pct(p.tasa) + (p.modo === 'limite' ? ' <span class="nota">(límite)</span>' : '') + '</td>' +
       '<td>' + posnetBadge(p.posnet) + '</td>' +
@@ -1248,14 +1266,15 @@ function calcular(){
       (hayRecargos() ? ' · Con recargos (' + descRecargos().join(' + ') + '): <b>' + fmt(base) + '</b>' : '') +
       (tar && tar !== '__ALL__' ? ' · Tarjeta: <b>' + esc(tar) + '</b>' : (tar === '__ALL__' ? ' · Tarjetas: <b>todas</b>' : '')) + '</div>' +
       '<div style="overflow-x:auto"><table class="tabla result"><thead><tr>' +
-      '<th>Cuotas</th><th>Interés</th><th>Posnet</th><th>Valor cuota</th><th>Total</th><th>Indicación</th>' +
+      '<th class="chk-col"></th><th>Cuotas</th><th>Interés</th><th>Posnet</th><th>Valor cuota</th><th>Total</th><th>Indicación</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="pill">Valores <b>sin redondear</b> (solo se ocultan los decimales). Tocá una fila para elegirla y copiarla a WhatsApp.</div>';
+      '<div class="pill">Valores <b>sin redondear</b> (solo se ocultan los decimales). Tildá las cuotas que quieras mandar en el presupuesto y tocá "Copiar mensaje a WhatsApp".</div>';
   }
 
-  if(selPlanKey == null || !list.some(p => String(p._i) === String(selPlanKey))){
+  if(!planesMarcadosTocado){
+    planesMarcados = {};
     const sug = list.find(p => p.flag === 'sugerir') || list[0];
-    selPlanKey = sug._i;
+    if(sug) planesMarcados[String(sug._i)] = true;
   }
   marcarSel();
   btnWa.disabled = false;
@@ -1279,24 +1298,35 @@ function actualizarFila(i){
 }
 
 /* ===================== WhatsApp ===================== */
-function planSeleccionado(){
+function listaPlanes(){
   const emi = $('#selBanco').value;
   const t = $('#selTarjeta').value;
-  const list = mejoresPlanes(planesDe(emi, t), !!(t && t !== '__ALL__'));
-  if(!list.length) return null;
-  return list.find(p => String(p._i) === String(selPlanKey)) || list.find(p => p.flag === 'sugerir') || list[0];
+  return mejoresPlanes(planesDe(emi, t), !!(t && t !== '__ALL__'));
 }
-function mensajeWa(){
-  if(!carrito.length) return '';
-  const p = planSeleccionado(); if(!p) return '';
-  const c = calcPlan(baseConRecargos(), p);
+function mensajeEncabezado(){
+  const L = [];
+  L.push('*PRECIOS CELUS* 🟠');
+  L.push('');
+  L.push('📱 *Tu compra:*');
+  carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
+  L.push('');
+  return L;
+}
+function lineaCuota(p, base){
+  const c = calcPlan(base, p);
+  if(esCreditoPersonal(p)){
+    return '• Crédito: total ' + fmt(c.total) + ' (mercadería ' + fmt(base) + ' + interés ' + fmt(c.total - base) + ')';
+  }
   if(c.modo === 'adelanto'){
-    const L = [];
-    L.push('*PRECIOS CELUS* 🟠');
-    L.push('');
-    L.push('📱 *Tu cotización:*');
-    carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
-    L.push('');
+    if(c.cuotas <= 1) return '• Pago único de ' + fmt(c.total);
+    return '• ' + c.cuotas + ' cuotas de ' + fmt(c.cuota) + ' — para retirar hoy ' + fmt(c.retirar);
+  }
+  return '• ' + (c.cuotas === 1 ? '1 pago de ' : c.cuotas + ' cuotas de ') + fmt(c.cuota);
+}
+function mensajeSimple(p, base){
+  const c = calcPlan(base, p);
+  if(c.modo === 'adelanto'){
+    const L = mensajeEncabezado();
     if(c.cuotas <= 1){
       L.push('👉 *Para retirar hoy: ' + fmt(c.total) + '* (pago único)');
     } else {
@@ -1309,15 +1339,9 @@ function mensajeWa(){
     return L.join('\n');
   }
   if(esCreditoPersonal(p)){
-    const base = baseConRecargos();
     const total = c.total;
     const interes = total - base;
-    const L = [];
-    L.push('*PRECIOS CELUS* 🟠');
-    L.push('');
-    L.push('📱 *Tu compra:*');
-    carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
-    L.push('');
+    const L = mensajeEncabezado();
     L.push('💰 *Mercadería: ' + fmt(base) + '*');
     L.push('➕ *Interés (' + pct(p.tasa) + '): ' + fmt(interes) + '*');
     L.push('✅ *Total a pagar: ' + fmt(total) + '*');
@@ -1331,6 +1355,22 @@ function mensajeWa(){
   carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
   L.push('');
   L.push('💳 *' + c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas') + ' de ' + fmt(c.cuota) + '*');
+  return L.join('\n');
+}
+function mensajeWa(){
+  if(!carrito.length) return '';
+  const base = baseConRecargos();
+  const list = listaPlanes();
+  if(!list.length) return '';
+  // Tarjetas de una sola opción (Go Cuotas / Go Celular / Crédito Directo / créditos personales): sin casilleros.
+  if(list.length && list.every(esCreditoPersonal)) return mensajeSimple(list[0], base);
+  if(list.length && list.every(esEntrega)) return mensajeSimple(list[0], base);
+  const marcados = list.filter(p => !!planesMarcados[String(p._i)]);
+  const sel = marcados.length ? marcados : [list.find(p => p.flag === 'sugerir') || list[0]];
+  if(sel.length === 1) return mensajeSimple(sel[0], base);
+  const L = mensajeEncabezado();
+  L.push('💳 *Opciones de cuotas:*');
+  sel.forEach(p => L.push(lineaCuota(p, base)));
   return L.join('\n');
 }
 async function copiarWa(){
@@ -1492,15 +1532,22 @@ function bindEventos(){
     else return;
     renderLista(); renderCarrito(); calcular();
   });
-  $('#btnVaciar').addEventListener('click', () => { carrito = []; selPlanKey = null; renderLista(); renderCarrito(); calcular(); });
+  $('#btnVaciar').addEventListener('click', () => { carrito = []; planesMarcados = {}; planesMarcadosTocado = false; renderLista(); renderCarrito(); calcular(); });
 
   $('#selBanco').addEventListener('change', renderTarjetaSelect);
   $('#selTarjeta').addEventListener('change', calcular);
 
   $('#resumen').addEventListener('click', e => {
-    if(e.target.closest('.inpCuotas') || e.target.closest('.inpAprobado')) return;
+    if(e.target.closest('.inpCuotas') || e.target.closest('.inpAprobado') || e.target.closest('.chk-cuota')) return;
     const tr = e.target.closest('tr[data-i]'); if(!tr) return;
-    selPlanKey = tr.dataset.i; marcarSel();
+    toggleMarca(tr.dataset.i);
+  });
+  $('#resumen').addEventListener('change', e => {
+    const chk = e.target.closest('.chk-cuota'); if(!chk) return;
+    planesMarcadosTocado = true;
+    if(chk.checked) planesMarcados[String(chk.dataset.i)] = true;
+    else delete planesMarcados[String(chk.dataset.i)];
+    marcarSel();
   });
   $('#resumen').addEventListener('input', e => {
     const inpA = e.target.closest('.inpAprobado');
