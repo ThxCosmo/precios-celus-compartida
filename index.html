@@ -225,6 +225,11 @@ button.toggle.on:hover{background:var(--ok)}
 .guardado{color:var(--ok);font-size:var(--texto-sm);opacity:0;transition:var(--transicion-lenta)}
 .guardado.on{opacity:1}
 h3.regla{font-size:var(--texto-md);color:var(--texto);margin:var(--esp-4) 0 var(--esp-1)}
+.btn.copy{width:100%;padding:16px 22px;font-size:var(--texto-lg);font-weight:700;border-radius:var(--radio);box-shadow:var(--sombra-media)}
+.btn.copy:hover{background:var(--marca-oscuro)}
+.msg-preview{margin-top:var(--esp-4)}
+.msg-preview .titulo{font-size:var(--texto-sm);color:var(--texto-medio);font-weight:600;margin-bottom:var(--esp-1)}
+.msg-preview pre{background:var(--fondo-claro);border:1px solid var(--borde);border-radius:var(--radio);padding:var(--esp-4);margin:0;font-family:inherit;font-size:var(--texto-md);white-space:pre-wrap;word-break:break-word;color:var(--texto);max-height:340px;overflow:auto;line-height:1.6}
 </style>
 <style>
 /* Formato responsive (PC y celular) */
@@ -268,7 +273,13 @@ img,svg,video,canvas{max-width:100%;height:auto}
 
   <div class="card">
     <h2>2. Recargos (opcional)</h2>
-    <label>Garantías (se elige una o ninguna)</label>
+    <label>Antivirus (se pueden combinar, no usan stock)</label>
+    <div class="botones-recargo">
+      <button type="button" id="btnAntivirusPlus" class="toggle" data-rec="avplus">🦠 Norton Antivirus Plus $30.999</button>
+      <button type="button" id="btnAntivirusStd" class="toggle" data-rec="avstandard">🦠 Norton Antivirus 360 Standard $46.499</button>
+      <button type="button" id="btnAntivirusDeluxe" class="toggle" data-rec="avdeluxe">🦠 Norton Antivirus 360 Deluxe $61.999</button>
+    </div>
+    <label style="margin-top:12px">Garantías (se elige una o ninguna)</label>
     <div class="botones-recargo">
       <button type="button" id="btnRecProteccion" class="toggle" data-rec="extendida">🛡 Protección extendida +15%</button>
       <button type="button" id="btnRecProtegido" class="toggle" data-rec="protegida">📱 Celular protegido +30%</button>
@@ -278,7 +289,7 @@ img,svg,video,canvas{max-width:100%;height:auto}
       <button type="button" id="btnRecRevendedor" class="toggle" data-rec="revendedor">revendedores +10%</button>
       <button type="button" id="btnRecLucas" class="toggle" data-rec="lucas">Luca Losada +30%</button>
     </div>
-    <p class="pill" id="recargoPill">Cada recargo se aplica en cadena: garantía → vendedores → interés de la tarjeta.</p>
+    <p class="pill" id="recargoPill">Orden de cálculo: antivirus (monto fijo) → garantía → vendedores → interés del medio de pago.</p>
   </div>
 
   <div class="card">
@@ -300,8 +311,12 @@ img,svg,video,canvas{max-width:100%;height:auto}
     <h2>4. Resultado</h2>
     <div id="resumen"></div>
     <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <button id="btnWa" class="btn primary" disabled>📋 Copiar mensaje a WhatsApp</button>
+      <button id="btnWa" class="btn primary copy" disabled>📋 Copiar mensaje a WhatsApp</button>
       <span id="copiado" class="guardado">✓ Copiado</span>
+    </div>
+    <div class="msg-preview">
+      <div class="titulo">Vista previa del mensaje:</div>
+      <pre id="previewWa"></pre>
     </div>
   </div>
 </section>
@@ -458,7 +473,14 @@ let varCuotas = {};
 let varAprobado = {};
 let planesMarcados = {};
 let planesMarcadosTocado = false;
-let recargos = { proteccion:'', revendedor:false, lucas:false };
+let recargos = { proteccion:'', revendedor:false, lucas:false, antivirus:{ plus:false, standard:false, deluxe:false } };
+
+/* Antivirus: servicios de precio fijo que no usan stock (se pueden combinar). */
+const ANTIVIRUS = [
+  { key:'plus',     nombre:'Norton Antivirus Plus',         precio:30999 },
+  { key:'standard', nombre:'Norton Antivirus 360 Standard', precio:46499 },
+  { key:'deluxe',   nombre:'Norton Antivirus 360 Deluxe',   precio:61999 }
+];
 let listaAbierta = false;
 let itemActivo = -1;
 let itemsMostrados = [];
@@ -572,15 +594,22 @@ function fmtMeta(m){
   return esc(m.nombre) + (d && !isNaN(d.getTime()) ? ' · cargado el ' + d.toLocaleString('es-AR') : '');
 }
 
+function recargosVacio(){ return { proteccion:'', revendedor:false, lucas:false, antivirus:{ plus:false, standard:false, deluxe:false } }; }
 function cargarRecargos(){
   try {
     const r = JSON.parse(localStorage.getItem(LS_RECARGOS));
     if(r && typeof r === 'object'){
       const prot = r.proteccion === 'protegida' ? 'protegida' : (r.proteccion === 'extendida' ? 'extendida' : '');
-      return { proteccion: prot, revendedor: !!r.revendedor, lucas: !!r.lucas };
+      const av = (r.antivirus && typeof r.antivirus === 'object') ? r.antivirus : {};
+      return {
+        proteccion: prot,
+        revendedor: !!r.revendedor,
+        lucas: !!r.lucas,
+        antivirus: { plus: !!av.plus, standard: !!av.standard, deluxe: !!av.deluxe }
+      };
     }
   } catch(e){}
-  return { proteccion:'', revendedor:false, lucas:false };
+  return recargosVacio();
 }
 function guardarRecargos(){ try { localStorage.setItem(LS_RECARGOS, JSON.stringify(recargos)); } catch(e){} }
 
@@ -919,7 +948,11 @@ function elegirActivo(){
 
 function baseTotal(){ return carrito.reduce((s, it) => s + it.base * it.qty, 0); }
 
-/* Recargos en cadena: garantía → vendedores (cada uno sobre el resultado anterior).
+/* Antivirus prendidos (monto fijo, se pueden combinar). */
+function antivirusOn(){ return ANTIVIRUS.filter(a => recargos.antivirus && recargos.antivirus[a.key]); }
+function montoAntivirus(){ return antivirusOn().reduce((s, a) => s + a.precio, 0); }
+
+/* Recargos en cadena: antivirus (monto fijo) → garantía → vendedores (cada % sobre el resultado anterior).
    El interés de la tarjeta se aplica después, en calcPlan(), sobre baseConRecargos(). */
 function factorRecargo(){
   let f = 1;
@@ -929,10 +962,11 @@ function factorRecargo(){
   if(recargos.lucas) f *= 1.30;
   return f;
 }
-function baseConRecargos(){ return Math.round(baseTotal() * factorRecargo()); }
-function hayRecargos(){ return !!(recargos.proteccion || recargos.revendedor || recargos.lucas); }
+function baseConRecargos(){ return Math.round((baseTotal() + montoAntivirus()) * factorRecargo()); }
+function hayRecargos(){ return !!(recargos.proteccion || recargos.revendedor || recargos.lucas || antivirusOn().length); }
 function descRecargos(){
   const L = [];
+  antivirusOn().forEach(a => L.push(a.nombre + ' ' + fmt(a.precio)));
   if(recargos.proteccion === 'extendida') L.push('Protección extendida +15%');
   else if(recargos.proteccion === 'protegida') L.push('Celular protegido +30%');
   if(recargos.revendedor) L.push('revendedores +10%');
@@ -940,6 +974,9 @@ function descRecargos(){
   return L;
 }
 function renderToggles(){
+  document.getElementById('btnAntivirusPlus').classList.toggle('on', !!(recargos.antivirus && recargos.antivirus.plus));
+  document.getElementById('btnAntivirusStd').classList.toggle('on', !!(recargos.antivirus && recargos.antivirus.standard));
+  document.getElementById('btnAntivirusDeluxe').classList.toggle('on', !!(recargos.antivirus && recargos.antivirus.deluxe));
   document.getElementById('btnRecProteccion').classList.toggle('on', recargos.proteccion === 'extendida');
   document.getElementById('btnRecProtegido').classList.toggle('on', recargos.proteccion === 'protegida');
   document.getElementById('btnRecRevendedor').classList.toggle('on', !!recargos.revendedor);
@@ -948,7 +985,7 @@ function renderToggles(){
   if(hayRecargos()){
     p.textContent = 'Recargos: ' + descRecargos().join(' + ') + ' · Precio con recargos: ' + fmt(baseConRecargos());
   } else {
-    p.textContent = 'Sin recargos activos. Cada recargo se aplica en cadena: garantía → vendedores → interés de la tarjeta.';
+    p.textContent = 'Sin recargos activos. Orden de cálculo: antivirus (monto fijo) → garantía → vendedores → interés del medio de pago.';
   }
 }
 function toggleRecargo(k){
@@ -958,6 +995,9 @@ function toggleRecargo(k){
     recargos.revendedor = !recargos.revendedor;
   } else if(k === 'lucas'){
     recargos.lucas = !recargos.lucas;
+  } else if(k === 'avplus' || k === 'avstandard' || k === 'avdeluxe'){
+    const key = k.replace('av', ''); // plus / standard / deluxe
+    recargos.antivirus[key] = !recargos.antivirus[key];
   }
   guardarRecargos(); renderToggles(); renderCarrito(); calcular();
 }
@@ -1138,6 +1178,7 @@ function marcarSel(){
     const chk = tr.querySelector('.chk-cuota');
     if(chk) chk.checked = on;
   });
+  actualizarPreview();
 }
 function toggleMarca(i){
   planesMarcadosTocado = true;
@@ -1191,9 +1232,11 @@ function actualizarEntrega(i){
 function refrescarResultado(i){
   actualizarFila(i);
   actualizarEntrega(i);
+  actualizarPreview();
 }
 
 function calcular(){
+  actualizarPreview();
   const cont = $('#resumen');
   const btnWa = $('#btnWa');
   const emi = $('#selBanco').value;
@@ -1288,6 +1331,7 @@ function calcular(){
   }
   marcarSel();
   btnWa.disabled = false;
+  actualizarPreview();
 }
 
 function actualizarFila(i){
@@ -1319,6 +1363,7 @@ function mensajeEncabezado(){
   L.push('');
   L.push('📱 *Tu compra:*');
   carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
+  antivirusOn().forEach(a => L.push('- 1x ' + a.nombre));
   L.push('');
   return L;
 }
@@ -1363,6 +1408,7 @@ function mensajeSimple(p, base){
   L.push('');
   L.push('📱 *Tu compra:*');
   carrito.forEach(it => L.push('- ' + it.qty + 'x ' + it.nombre));
+  antivirusOn().forEach(a => L.push('- 1x ' + a.nombre));
   L.push('');
   L.push('💳 *' + c.cuotas + (c.cuotas === 1 ? ' pago' : ' cuotas') + ' de ' + fmt(c.cuota) + '*');
   return L.join('\n');
@@ -1396,6 +1442,13 @@ async function copiarWa(){
     ta.remove();
   }
   if(ok) flash('#copiado');
+}
+
+/* Muestra el mensaje completo de WhatsApp en el recuadro de vista previa. */
+function actualizarPreview(){
+  const el = document.getElementById('previewWa');
+  if(!el) return;
+  el.textContent = mensajeWa() || '';
 }
 
 /* ===================== Configuración: tabla de planes ===================== */
@@ -1578,7 +1631,7 @@ function bindEventos(){
 
   $('#btnWa').addEventListener('click', copiarWa);
 
-  ['btnRecProteccion','btnRecProtegido','btnRecRevendedor','btnRecLucas'].forEach(id => {
+  ['btnAntivirusPlus','btnAntivirusStd','btnAntivirusDeluxe','btnRecProteccion','btnRecProtegido','btnRecRevendedor','btnRecLucas'].forEach(id => {
     const b = document.getElementById(id);
     b.addEventListener('click', () => toggleRecargo(b.dataset.rec));
   });
